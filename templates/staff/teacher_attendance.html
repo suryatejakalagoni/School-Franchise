@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance{% endblock %}
+{% block breadcrumb %}Mark Attendance{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Teacher Tools</div>
+  <h1>Mark Attendance</h1>
+</div>
+
+<div class="edu-card" style="margin-bottom:20px;padding:16px 24px;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <i class="bi bi-calendar3" style="color:var(--accent);font-size:20px;"></i>
+    <span style="font-size:15px;font-weight:600;color:#fff;">
+      {{ today|date:"l, d F Y" }}
+    </span>
+    {% if already_saved %}
+    <span class="badge badge-green" style="margin-left:8px;">
+      Already Saved Today
+    </span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="edu-card">
+  <form method="post">
+    {% csrf_token %}
+    <table class="edu-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Status</th>
+          <th>Note (optional)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in students %}
+        <tr>
+          <td>
+            <div style="font-weight:500;color:#fff;">
+              {{ student.get_full_name }}
+            </div>
+          </td>
+          <td>
+            <input type="hidden" name="status_{{ student.pk }}"
+              id="status_{{ student.pk }}"
+              value="{{ existing|get_item:student.pk|default:'ABSENT' }}">
+            <div style="display:flex;gap:6px;">
+              <button type="button" onclick="setStatus({{ student.pk }},'PRESENT')"
+                id="btn_present_{{ student.pk }}"
+                class="att-btn"
+                style="padding:6px 12px;border-radius:6px;border:1px solid;
+                font-size:11px;font-weight:600;cursor:pointer;
+                border-color:{% if existing|get_item:student.pk == 'PRESENT' %}var(--success){% else %}var(--border){% endif %};
+                background:{% if existing|get_item:student.pk == 'PRESENT' %}rgba(34,197,94,0.2){% else %}transparent{% endif %};
+                color:{% if existing|get_item:student.pk == 'PRESENT' %}var(--success){% else %}var(--text-muted){% endif %};">
+                P
+              </button>
+              <button type="button" onclick="setStatus({{ student.pk }},'ABSENT')"
+                id="btn_absent_{{ student.pk }}"
+                class="att-btn"
+                style="padding:6px 12px;border-radius:6px;border:1px solid;
+                font-size:11px;font-weight:600;cursor:pointer;
+                border-color:{% if existing|get_item:student.pk == 'ABSENT' or not existing|get_item:student.pk %}var(--danger){% else %}var(--border){% endif %};
+                background:{% if existing|get_item:student.pk == 'ABSENT' or not existing|get_item:student.pk %}rgba(239,68,68,0.2){% else %}transparent{% endif %};
+                color:{% if existing|get_item:student.pk == 'ABSENT' or not existing|get_item:student.pk %}var(--danger){% else %}var(--text-muted){% endif %};">
+                A
+              </button>
+              <button type="button" onclick="setStatus({{ student.pk }},'LATE')"
+                id="btn_late_{{ student.pk }}"
+                class="att-btn"
+                style="padding:6px 12px;border-radius:6px;border:1px solid;
+                font-size:11px;font-weight:600;cursor:pointer;
+                border-color:{% if existing|get_item:student.pk == 'LATE' %}var(--warning){% else %}var(--border){% endif %};
+                background:{% if existing|get_item:student.pk == 'LATE' %}rgba(245,158,11,0.2){% else %}transparent{% endif %};
+                color:{% if existing|get_item:student.pk == 'LATE' %}var(--warning){% else %}var(--text-muted){% endif %};">
+                L
+              </button>
+            </div>
+          </td>
+          <td>
+            <input type="text" name="note_{{ student.pk }}"
+              placeholder="Optional note"
+              style="background:var(--bg-card-alt);border:1px solid var(--border);
+              border-radius:6px;padding:6px 10px;color:var(--text-on-dark);
+              font-size:12px;width:180px;">
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="margin-top:20px;">
+      <button type="submit" class="btn-primary">
+        <i class="bi bi-check2-all"></i> Save Attendance
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setStatus(studentId, status) {
+  document.getElementById('status_' + studentId).value = status;
+  const colors = {
+    'PRESENT': ['var(--success)', 'rgba(34,197,94,0.2)'],
+    'ABSENT':  ['var(--danger)',  'rgba(239,68,68,0.2)'],
+    'LATE':    ['var(--warning)', 'rgba(245,158,11,0.2)'],
+  };
+  const map = {
+    'PRESENT': 'present', 'ABSENT': 'absent', 'LATE': 'late'
+  };
+  ['PRESENT','ABSENT','LATE'].forEach(s => {
+    const btn = document.getElementById('btn_' + map[s] + '_' + studentId);
+    if (s === status) {
+      btn.style.color = colors[s][0];
+      btn.style.background = colors[s][1];
+      btn.style.borderColor = colors[s][0];
+    } else {
+      btn.style.color = 'var(--text-muted)';
+      btn.style.background = 'transparent';
+      btn.style.borderColor = 'var(--border)';
+    }
+  });
+}
+</script>
+{% endblock %}

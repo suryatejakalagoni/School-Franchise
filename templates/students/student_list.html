@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Students{% endblock %}
+{% block breadcrumb %}Students{% endblock %}
+
+{% block content %}
+<div class="edu-page-header" style="display:flex;
+  justify-content:space-between;align-items:flex-end;">
+  <div>
+    <div class="edu-page-header__sub">Operations</div>
+    <h1>Students ({{ students.count }})</h1>
+  </div>
+  <div style="display:flex;gap:10px;">
+    <a href="{% url 'student_bulk_upload' %}" class="btn-secondary">
+      <i class="bi bi-upload"></i> Bulk Upload
+    </a>
+    <a href="{% url 'student_create' %}" class="btn-primary">
+      <i class="bi bi-plus-lg"></i> Enroll Student
+    </a>
+  </div>
+</div>
+
+<div class="edu-card">
+  {% if students %}
+  <table class="edu-table">
+    <thead>
+      <tr>
+        <th>Student</th><th>Campus</th>
+        <th>Roll No.</th><th>Enrolled</th>
+        <th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="edu-avatar-sm">{{ s.first_name|first }}</div>
+            <div>
+              <div style="font-weight:500;color:#fff;">
+                {{ s.get_full_name }}
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);">
+                {{ s.email|default:"—" }}
+              </div>
+            </div>
+          </div>
+        </td>
+        <td style="color:var(--text-muted);font-size:12px;">
+          {{ s.campus.name }}
+        </td>
+        <td style="color:var(--text-muted);">
+          {{ s.roll_number|default:"—" }}
+        </td>
+        <td style="color:var(--text-muted);font-size:12px;">
+          {{ s.enrollment_date }}
+        </td>
+        <td>
+          <span class="badge {% if s.is_active %}badge-green{% else %}badge-red{% endif %}">
+            {% if s.is_active %}Active{% else %}Inactive{% endif %}
+          </span>
+        </td>
+        <td>
+          <a href="{% url 'student_detail' s.pk %}"
+            class="btn-secondary btn-sm">
+            <i class="bi bi-eye"></i>
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="edu-empty">
+    <i class="bi bi-mortarboard"></i>
+    <p>No students enrolled yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Franchise Exchange{% endblock %}
+{% block breadcrumb %}Franchise Exchange{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Franchise Exchange</div>
+  <h1>Exchange Home</h1>
+</div>
+
+<div class="edu-stats" style="margin-bottom:24px;">
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ active_listings.count }}</div>
+    <div class="edu-stat__label">Active Listings</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ my_listings_count }}</div>
+    <div class="edu-stat__label">My Listings</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ offers_sent }}</div>
+    <div class="edu-stat__label">Offers Sent</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ offers_received }}</div>
+    <div class="edu-stat__label">Offers Received</div>
+  </div>
+</div>
+
+<div class="edu-grid-2">
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-list-ul" style="color:var(--accent)"></i>
+      Recent Listings
+    </div>
+    {% if active_listings %}
+      {% for l in active_listings %}
+      <div style="padding:14px 0;border-bottom:1px solid var(--border);
+        display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;color:#fff;font-size:13px;">
+            {{ l.title }}
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);
+            margin-top:3px;">
+            {{ l.seller_campus.name|default:"—" }}
+          </div>
+          <span class="badge {% if l.listing_type == 'FOR_SALE' %}badge-gold{% else %}badge-blue{% endif %}" style="margin-top:4px;font-size:10px;">
+            {% if l.listing_type == 'FOR_SALE' %}For Sale{% else %}Seeking{% endif %}
+          </span>
+        </div>
+        <div style="text-align:right;">
+          <div style="color:var(--accent);font-weight:700;font-size:14px;">
+            ₹{{ l.asking_price|floatformat:0 }}
+          </div>
+          <a href="{% url 'listing_detail' l.pk %}" 
+            class="btn-secondary btn-sm" style="margin-top:8px;">
+            View
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="edu-empty">
+      <i class="bi bi-shop"></i>
+      <p>No active listings.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-lightning" style="color:var(--accent)"></i>
+      Quick Actions
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <a href="{% url 'listing_create' %}" class="btn-primary"
+        style="justify-content:center;padding:14px;">
+        <i class="bi bi-plus-square"></i> + New Listing
+      </a>
+      <a href="{% url 'listing_list' %}" class="btn-secondary"
+        style="justify-content:center;padding:14px;">
+        <i class="bi bi-list-ul"></i> Browse All Listings
+      </a>
+      <a href="{% url 'my_offers' %}" class="btn-secondary"
+        style="justify-content:center;padding:14px;">
+        <i class="bi bi-tag"></i> My Offers
+      </a>
+      <a href="{% url 'received_offers' %}" class="btn-secondary"
+        style="justify-content:center;padding:14px;">
+        <i class="bi bi-inbox"></i> Offers Received
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

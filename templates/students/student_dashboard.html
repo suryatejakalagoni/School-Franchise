@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block breadcrumb %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">My Account</div>
+  <h1>Welcome, {{ student.first_name }}</h1>
+</div>
+
+<!-- ROW 1: Profile + Campus -->
+<div class="edu-grid-2" style="margin-bottom:20px;">
+  <div class="edu-card">
+    <div style="display:flex;align-items:center;gap:16px;
+      margin-bottom:20px;">
+      <div class="edu-avatar">{{ student.first_name|first }}</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;
+          font-size:18px;font-weight:700;color:#fff;">
+          {{ student.get_full_name }}
+        </div>
+        <div style="color:var(--text-muted);font-size:12px;">
+          @{{ request.user.username }}
+        </div>
+        <span class="badge badge-blue" style="margin-top:4px;">STUDENT</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:12px;color:var(--text-muted);">Email</span>
+        <span style="font-size:12px;color:#fff;">
+          {{ student.email|default:"—" }}
+        </span>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:12px;color:var(--text-muted);">
+          Roll Number
+        </span>
+        <span style="font-size:12px;color:#fff;">
+          {{ student.roll_number|default:"—" }}
+        </span>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;">
+        <span style="font-size:12px;color:var(--text-muted);">
+          Enrolled
+        </span>
+        <span style="font-size:12px;color:#fff;">
+          {{ student.enrollment_date }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-building" style="color:var(--accent)"></i>
+      Campus Information
+    </div>
+    {% if campus %}
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:12px;color:var(--text-muted);">Campus</span>
+        <span style="font-size:13px;font-weight:600;color:#fff;">
+          {{ campus.name }}
+        </span>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:12px;color:var(--text-muted);">Code</span>
+        <span class="badge badge-gold">{{ campus.code }}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:12px;color:var(--text-muted);">City</span>
+        <span style="font-size:12px;color:#fff;">
+          {{ campus.city|default:"—" }}
+        </span>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;">
+        <span style="font-size:12px;color:var(--text-muted);">
+          Attendance
+        </span>
+        <span style="font-size:13px;font-weight:700;
+          color:{% if attendance_pct >= 75 %}var(--success){% else %}var(--danger){% endif %};">
+          {{ attendance_pct }}%
+        </span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ROW 2: Stats -->
+<div class="edu-stats" style="margin-bottom:20px;">
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ attendance_pct }}%</div>
+    <div class="edu-stat__label">Attendance Rate</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ grades.count }}</div>
+    <div class="edu-stat__label">Grades Recorded</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ broadcasts.count }}</div>
+    <div class="edu-stat__label">Announcements</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">
+      {{ student.payments.filter.count|default:"—" }}
+    </div>
+    <div class="edu-stat__label">Fee Records</div>
+  </div>
+</div>
+
+<!-- ROW 3: Grades + Announcements -->
+<div class="edu-grid-2" style="margin-bottom:20px;">
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-bar-chart" style="color:var(--accent)"></i>
+      My Grades
+    </div>
+    {% if grades %}
+    <table class="edu-table">
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Score</th>
+          <th>Grade</th>
+          <th>Term</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in grades %}
+        <tr>
+          <td>{{ g.subject }}</td>
+          <td>{{ g.score }}/{{ g.max_score }}</td>
+          <td>
+            <span class="badge {% if g.grade_label in 'A+ A' %}badge-green
+              {% elif g.grade_label == 'B' %}badge-blue
+              {% elif g.grade_label == 'C' %}badge-yellow
+              {% else %}badge-red{% endif %}">
+              {{ g.grade_label }}
+            </span>
+          </td>
+          <td style="color:var(--text-muted);font-size:12px;">
+            {{ g.term|default:"—" }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="edu-empty">
+      <i class="bi bi-bar-chart"></i>
+      <p>No grades recorded yet.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-megaphone" style="color:var(--accent)"></i>
+      Announcements
+    </div>
+    {% if broadcasts %}
+      {% for b in broadcasts %}
+      <div style="padding:12px 0;
+        border-bottom:1px solid var(--border);">
+        <div style="font-weight:600;font-size:13px;
+          color:#fff;margin-bottom:4px;">{{ b.title }}</div>
+        <div style="font-size:12px;color:var(--text-muted);
+          margin-bottom:6px;">
+          {{ b.message|truncatechars:100 }}
+        </div>
+        <div style="font-size:11px;color:var(--accent);">
+          {{ b.created_at|date:"d M Y" }}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="edu-empty">
+      <i class="bi bi-bell-slash"></i>
+      <p>No announcements yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ROW 4: Attendance calendar dots -->
+<div class="edu-card">
+  <div class="edu-card__title">
+    <i class="bi bi-calendar3" style="color:var(--accent)"></i>
+    Attendance — Last 30 Days
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+    {% for a in attendance %}
+    <div title="{{ a.date }} — {{ a.status }}"
+      style="width:28px;height:28px;border-radius:6px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:10px;font-weight:600;cursor:default;
+      background:{% if a.status == 'PRESENT' %}rgba(34,197,94,0.2){% elif a.status == 'ABSENT' %}rgba(239,68,68,0.2){% else %}rgba(245,158,11,0.2){% endif %};
+      color:{% if a.status == 'PRESENT' %}var(--success){% elif a.status == 'ABSENT' %}var(--danger){% else %}var(--warning){% endif %};">
+      {{ a.date|date:"d" }}
+    </div>
+    {% empty %}
+    <p style="color:var(--text-muted);font-size:13px;">
+      No attendance records yet.
+    </p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

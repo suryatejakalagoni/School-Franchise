@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Enter Grades{% endblock %}
+{% block breadcrumb %}Enter Grades{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Teacher Tools</div>
+  <h1>Enter Grades</h1>
+</div>
+
+<div class="edu-grid-2">
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-pencil-square" style="color:var(--accent)"></i>
+      New Grade Entry
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="edu-form-group">
+        <label>Student</label>
+        <select name="student" required>
+          <option value="">— Select Student —</option>
+          {% for s in students %}
+          <option value="{{ s.pk }}">{{ s.get_full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="edu-form-group">
+        <label>Subject</label>
+        <input type="text" name="subject" 
+          placeholder="e.g. Mathematics" required>
+      </div>
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Score</label>
+          <input type="number" name="score" id="score-input"
+            min="0" max="100" step="0.01"
+            placeholder="e.g. 85" oninput="updateGrade()"
+            required>
+        </div>
+        <div class="edu-form-group">
+          <label>Max Score</label>
+          <input type="number" name="max_score" id="max-input"
+            value="100" min="1" step="0.01"
+            oninput="updateGrade()">
+        </div>
+      </div>
+      <!-- Live grade preview -->
+      <div id="grade-preview" style="display:none;
+        margin-bottom:16px;padding:12px 16px;
+        border-radius:8px;border:1px solid var(--border);
+        background:var(--bg-card-alt);
+        display:flex;align-items:center;gap:10px;">
+        <span style="font-size:12px;color:var(--text-muted);">
+          Grade Preview:
+        </span>
+        <span id="grade-label" style="font-size:18px;
+          font-weight:700;color:var(--accent);"></span>
+        <span id="grade-pct" style="font-size:12px;
+          color:var(--text-muted);"></span>
+      </div>
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Term</label>
+          <input type="text" name="term" placeholder="e.g. Term 1">
+        </div>
+        <div class="edu-form-group">
+          <label>Exam Date</label>
+          <input type="date" name="exam_date">
+        </div>
+      </div>
+      <div class="edu-form-group">
+        <label>Remarks</label>
+        <textarea name="remarks" rows="2" 
+          placeholder="Optional remarks"></textarea>
+      </div>
+      <button type="submit" class="btn-primary">
+        <i class="bi bi-check-lg"></i> Save Grade
+      </button>
+    </form>
+  </div>
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-clock-history" style="color:var(--accent)"></i>
+      Recent Entries
+    </div>
+    {% if recent_grades %}
+    <table class="edu-table">
+      <thead>
+        <tr>
+          <th>Student</th><th>Subject</th>
+          <th>Score</th><th>Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in recent_grades %}
+        <tr>
+          <td style="font-size:12px;">{{ g.student.get_full_name }}</td>
+          <td style="font-size:12px;">{{ g.subject }}</td>
+          <td style="font-size:12px;">{{ g.score }}/{{ g.max_score }}</td>
+          <td>
+            <span class="badge badge-gold">{{ g.grade_label }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="edu-empty">
+      <i class="bi bi-pencil"></i>
+      <p>No grades entered yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateGrade() {
+  const score = parseFloat(document.getElementById('score-input').value);
+  const max = parseFloat(document.getElementById('max-input').value) || 100;
+  const preview = document.getElementById('grade-preview');
+  if (isNaN(score)) { preview.style.display = 'none'; return; }
+  const pct = (score / max) * 100;
+  let label = 'F';
+  if (pct >= 90) label = 'A+';
+  else if (pct >= 80) label = 'A';
+  else if (pct >= 70) label = 'B';
+  else if (pct >= 60) label = 'C';
+  else if (pct >= 50) label = 'D';
+  document.getElementById('grade-label').textContent = label;
+  document.getElementById('grade-pct').textContent = pct.toFixed(1) + '%';
+  preview.style.display = 'flex';
+}
+</script>
+{% endblock %}

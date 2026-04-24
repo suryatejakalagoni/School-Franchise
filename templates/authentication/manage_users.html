@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users{% endblock %}
+{% block breadcrumb %}User Management{% endblock %}
+
+{% block content %}
+<div class="edu-page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+  <div>
+    <div class="edu-page-header__sub">Administration</div>
+    <h1>Manage Users</h1>
+  </div>
+  <a href="{% url 'admin_create_user' %}" class="btn-primary">
+    <i class="bi bi-person-plus"></i> Create New User
+  </a>
+</div>
+
+<div class="edu-card">
+  {% if users %}
+  <table class="edu-table">
+    <thead>
+      <tr>
+        <th>Username & Email</th>
+        <th>Role</th>
+        <th>Campus</th>
+        <th>Joined</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          <div style="font-weight: 600; color: #fff;">{{ u.user.username }}</div>
+          <div style="font-size: 11px; color: var(--text-muted);">{{ u.user.email|default:"No email" }}</div>
+        </td>
+        <td>
+          <span class="badge 
+            {% if u.role == 'SUPERADMIN' %}badge-red
+            {% elif u.role == 'OWNER' %}badge-gold
+            {% elif u.role == 'STAFF' %}badge-blue
+            {% else %}badge-green{% endif %}">
+            {{ u.role }}
+          </span>
+        </td>
+        <td>
+          <div style="font-size: 13px; color: var(--text-on-dark);">{{ u.campus.name|default:"Global" }}</div>
+          <div style="font-size: 11px; color: var(--text-muted);">{{ u.campus.code|default:"" }}</div>
+        </td>
+        <td style="font-size: 12px; color: var(--text-muted);">
+          {{ u.user.date_joined|date:"d M Y" }}
+        </td>
+        <td>
+          <div style="display: flex; gap: 8px;">
+            <a href="{% url 'edit_user' u.user.pk %}" class="btn-secondary btn-sm">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form method="post" action="{% url 'delete_user' u.user.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                {% csrf_token %}
+                <button type="submit" class="btn-danger btn-sm">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="edu-empty">
+    <i class="bi bi-people"></i>
+    <p>No users found in the system.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

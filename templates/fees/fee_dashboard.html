@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Fee Collection{% endblock %}
+{% block breadcrumb %}Fee Management{% endblock %}
+
+{% block content %}
+<div class="edu-page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+  <div>
+    <div class="edu-page-header__sub">Finance</div>
+    <h1>Fee Collection Overview</h1>
+  </div>
+  <a href="{% url 'export_payments_csv' %}" class="btn-secondary">
+    <i class="bi bi-download"></i> Export CSV
+  </a>
+</div>
+
+<div class="edu-stats">
+    <div class="edu-stat">
+        <div class="edu-stat__number">₹{{ total_expected|floatformat:0 }}</div>
+        <div class="edu-stat__label">Total Expected</div>
+    </div>
+    <div class="edu-stat">
+        <div class="edu-stat__number" style="color: var(--success);">₹{{ collected|floatformat:0 }}</div>
+        <div class="edu-stat__label">Total Collected</div>
+    </div>
+    <div class="edu-stat">
+        <div class="edu-stat__number" style="color: var(--warning);">₹{{ pending|floatformat:0 }}</div>
+        <div class="edu-stat__label">Pending</div>
+    </div>
+    <div class="edu-stat">
+        <div class="edu-stat__number" style="color: var(--danger);">₹{{ overdue|floatformat:0 }}</div>
+        <div class="edu-stat__label">Overdue</div>
+    </div>
+</div>
+
+<div class="edu-card">
+    <div class="edu-card__title">
+        <i class="bi bi-wallet2" style="color:var(--accent)"></i>
+        Recent Transactions & Dues
+    </div>
+    {% if payments %}
+    <table class="edu-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Fee Type</th>
+                <th>Campus</th>
+                <th>Amount</th>
+                <th>Due Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in payments %}
+            <tr>
+                <td>
+                    <div style="font-weight: 600; color: #fff;">{{ p.student.get_full_name }}</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">{{ p.student.roll_number|default:"No Roll No" }}</div>
+                </td>
+                <td style="font-size: 13px; color: var(--text-on-dark);">{{ p.fee_type.name }}</td>
+                <td style="font-size: 12px; color: var(--text-muted);">{{ p.campus.name }}</td>
+                <td style="font-weight: 700; color: var(--accent);">₹{{ p.amount|floatformat:0 }}</td>
+                <td style="font-size: 12px; color: var(--text-muted);">{{ p.due_date|date:"d M Y" }}</td>
+                <td>
+                    <span class="badge 
+                        {% if p.status == 'PAID' %}badge-green
+                        {% elif p.status == 'PENDING' %}badge-yellow
+                        {% elif p.status == 'OVERDUE' %}badge-red
+                        {% else %}badge-muted{% endif %}">
+                        {{ p.status }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="edu-empty">
+        <i class="bi bi-wallet2"></i>
+        <p>No payment records found.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

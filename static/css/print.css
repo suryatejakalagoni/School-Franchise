@@ -1,0 +1,24 @@
+/* ============================================================
+   EduFranchise — Print & PDF-adjacent utilities
+   ============================================================ */
+
+@media print {
+    .edu-sidebar,
+    .edu-topbar,
+    .edu-footer,
+    .no-print { display: none !important; }
+    .edu-main { margin-left: 0 !important; }
+    .edu-content { padding: 0 !important; max-width: 100% !important; }
+    body { background: #fff !important; background-image: none !important; }
+    .edu-card, .edu-stat {
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+    a { color: var(--ink) !important; text-decoration: none !important; border: 0 !important; }
+    h1, h2, h3 { break-after: avoid; }
+}
+
+.print-only { display: none; }
+@media print {
+    .print-only { display: block; }
+}

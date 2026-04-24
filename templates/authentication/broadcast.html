@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}System Broadcasts{% endblock %}
+{% block breadcrumb %}Broadcasts{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Communications</div>
+  <h1>System Broadcasts</h1>
+</div>
+
+<div class="edu-grid-2">
+    <div class="edu-card">
+        <div class="edu-card__title">
+            <i class="bi bi-megaphone" style="color:var(--accent)"></i>
+            New Broadcast Alert
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <div class="edu-form-group">
+                <label>Title</label>
+                <input type="text" name="title" placeholder="Urgent: Campus Maintenance" required>
+            </div>
+            <div class="edu-form-group">
+                <label>Target Campus</label>
+                <select name="campus" required>
+                    <option value="">— Select Target —</option>
+                    {% for c in campuses %}
+                    <option value="{{ c.pk }}">{{ c.name }} ({{ c.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="edu-form-group">
+                <label>Message Content</label>
+                <textarea name="message" rows="5" placeholder="Enter the announcement details..." required></textarea>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                <i class="bi bi-send"></i> Dispatch Broadcast
+            </button>
+        </form>
+    </div>
+
+    <div class="edu-card">
+        <div class="edu-card__title">Recent History</div>
+        {% if broadcasts %}
+            {% for b in broadcasts %}
+            <div style="padding: 16px; background: var(--bg-card-alt); border-radius: 8px; margin-bottom: 12px; border-left: 3px solid var(--accent);">
+                <div style="font-weight: 600; color: #fff; margin-bottom: 4px;">{{ b.title }}</div>
+                <div style="font-size: 11px; color: var(--accent); margin-bottom: 8px;">
+                    TO: {{ b.campus.name|upper }} · {{ b.sent_at|date:"d M Y, H:i" }}
+                </div>
+                <div style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">
+                    {{ b.message|truncatechars:150 }}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="edu-empty">
+            <i class="bi bi-clock-history"></i>
+            <p>No broadcast history found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

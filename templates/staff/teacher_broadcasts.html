@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Broadcasts{% endblock %}
+{% block breadcrumb %}Broadcasts{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Teacher Tools</div>
+  <h1>Campus Broadcasts</h1>
+</div>
+
+{% if broadcasts %}
+  {% for b in broadcasts %}
+  <div class="edu-card" style="margin-bottom:12px;">
+    <div style="display:flex;justify-content:space-between;
+      align-items:flex-start;">
+      <div>
+        <div style="font-family:'Playfair Display',serif;
+          font-size:16px;font-weight:600;color:#fff;
+          margin-bottom:8px;">{{ b.title }}</div>
+        <div style="font-size:13px;color:var(--text-muted);
+          line-height:1.6;">{{ b.message }}</div>
+      </div>
+      <div style="font-size:11px;color:var(--accent);
+        white-space:nowrap;margin-left:20px;">
+        {{ b.created_at|date:"d M Y" }}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="edu-card">
+  <div class="edu-empty">
+    <i class="bi bi-megaphone"></i>
+    <p>No broadcasts yet.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

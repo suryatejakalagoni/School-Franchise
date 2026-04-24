@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block title %}New Listing{% endblock %}
+{% block breadcrumb %}New Listing{% endblock %}
+
+{% block content %}
+<a href="{% url 'exchange_home' %}" class="edu-back">
+  <i class="bi bi-arrow-left"></i> Back to Exchange
+</a>
+
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Franchise Exchange</div>
+  <h1>Publish a Listing</h1>
+</div>
+
+<div style="max-width:700px;">
+  <div class="edu-card">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="edu-form-group">
+        <label>Listing Type</label>
+        <div style="display:flex;gap:12px;margin-top:4px;">
+          <label style="flex:1;cursor:pointer;
+            text-transform:none;letter-spacing:0;">
+            <div style="border:1px solid var(--border);border-radius:10px;
+              padding:16px;display:flex;align-items:center;gap:12px;"
+              id="type-sale-card">
+              <input type="radio" name="listing_type" value="FOR_SALE"
+                onchange="highlightType()"
+                style="width:auto;background:transparent;border:none;">
+              <div>
+                <div style="font-weight:600;color:#fff;font-size:14px;">
+                  📢 List for Sale
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);">
+                  Sell your school network
+                </div>
+              </div>
+            </div>
+          </label>
+          <label style="flex:1;cursor:pointer;
+            text-transform:none;letter-spacing:0;">
+            <div style="border:1px solid var(--border);border-radius:10px;
+              padding:16px;display:flex;align-items:center;gap:12px;"
+              id="type-seek-card">
+              <input type="radio" name="listing_type"
+                value="SEEKING_ACQUISITION"
+                onchange="highlightType()"
+                style="width:auto;background:transparent;border:none;">
+              <div>
+                <div style="font-weight:600;color:#fff;font-size:14px;">
+                  🔍 Seeking to Acquire
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);">
+                  Looking to buy a network
+                </div>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="edu-form-group">
+        <label>Title</label>
+        <input type="text" name="title"
+          placeholder="e.g. Akshara Network — Premium Acquisition"
+          required>
+      </div>
+      <div class="edu-form-group">
+        <label>Description</label>
+        <textarea name="description" rows="4"
+          placeholder="Describe the network, strengths, reason for sale...">
+        </textarea>
+      </div>
+
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Asking Price (₹)</label>
+          <input type="number" name="asking_price" min="0" step="1"
+            placeholder="e.g. 5000000" required>
+        </div>
+        <div class="edu-form-group">
+          <label>Campus</label>
+          <select name="seller_campus">
+            <option value="">— Select Campus —</option>
+            {% for c in campuses %}
+            <option value="{{ c.pk }}">
+              {{ c.name }} ({{ c.code }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Number of Branches</label>
+          <input type="number" name="branches_count" 
+            value="1" min="1">
+        </div>
+        <div class="edu-form-group">
+          <label>Total Students</label>
+          <input type="number" name="students_count" 
+            value="0" min="0">
+        </div>
+      </div>
+
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Total Staff</label>
+          <input type="number" name="staff_count" value="0" min="0">
+        </div>
+        <div class="edu-form-group">
+          <label>Years Operating</label>
+          <input type="number" name="years_operating" 
+            value="0" min="0">
+        </div>
+      </div>
+
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Annual Revenue (₹)</label>
+          <input type="number" name="annual_revenue" 
+            value="0" min="0">
+        </div>
+        <div class="edu-form-group">
+          <label>Headquarters</label>
+          <input type="text" name="headquarters" 
+            placeholder="City, State">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary"
+        style="width:100%;justify-content:center;
+        padding:13px;font-size:14px;">
+        <i class="bi bi-send"></i> Publish Listing
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function highlightType() {
+  const s = document.getElementById('type-sale-card');
+  const k = document.getElementById('type-seek-card');
+  const sv = document.querySelector(
+    'input[value="FOR_SALE"]'
+  ).checked;
+  s.style.borderColor = sv ? 'var(--accent)' : 'var(--border)';
+  k.style.borderColor = !sv ? 'var(--accent)' : 'var(--border)';
+}
+</script>
+{% endblock %}

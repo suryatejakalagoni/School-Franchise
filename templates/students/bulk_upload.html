@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Bulk Upload Students{% endblock %}
+{% block breadcrumb %}Bulk Upload{% endblock %}
+
+{% block content %}
+<a href="{% url 'student_list' %}" class="edu-back">
+  <i class="bi bi-arrow-left"></i> Back to Students
+</a>
+
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Operations</div>
+  <h1>Bulk Data Import</h1>
+</div>
+
+<div class="edu-grid-2">
+    <div class="edu-card">
+        <div class="edu-card__title">
+            <i class="bi bi-upload" style="color:var(--accent)"></i>
+            CSV Import
+        </div>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 24px;">
+            Upload a CSV file containing student details. Ensure the file follows the required schema to avoid processing errors.
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="edu-form-group">
+                <label>Target Campus</label>
+                <select name="campus" required>
+                    <option value="">— Select Campus —</option>
+                    {% for c in campuses %}
+                    <option value="{{ c.pk }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="edu-form-group">
+                <label>CSV File</label>
+                <input type="file" name="csv_file" accept=".csv" required 
+                       style="padding: 10px; background: var(--bg-card-alt); border: 1px dashed var(--border); border-radius: 8px; color: #fff;">
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 14px;">
+                <i class="bi bi-cloud-arrow-up"></i> Process Upload
+            </button>
+        </form>
+    </div>
+
+    <div class="edu-card">
+        <div class="edu-card__title">Import Schema Instructions</div>
+        <div style="font-size: 13px; color: var(--text-muted);">
+            <p style="margin-bottom: 12px;">Your CSV must include the following columns in order:</p>
+            <ol style="padding-left: 20px; margin-bottom: 20px;">
+                <li style="margin-bottom: 6px;"><strong style="color: #fff;">first_name</strong> (Required)</li>
+                <li style="margin-bottom: 6px;"><strong style="color: #fff;">last_name</strong> (Required)</li>
+                <li style="margin-bottom: 6px;"><strong style="color: #fff;">email</strong> (Optional)</li>
+                <li style="margin-bottom: 6px;"><strong style="color: #fff;">roll_number</strong> (Optional)</li>
+                <li style="margin-bottom: 6px;"><strong style="color: #fff;">date_of_birth</strong> (YYYY-MM-DD)</li>
+            </ol>
+            <div style="background: var(--bg-card-alt); padding: 16px; border-radius: 8px; border: 1px solid var(--border);">
+                <div style="font-family: monospace; color: var(--accent); font-size: 11px;">
+                    first_name,last_name,email,roll_number,dob<br>
+                    John,Doe,john@ex.com,2024001,2010-05-15
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

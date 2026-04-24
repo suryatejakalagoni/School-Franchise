@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Edit User{% endblock %}
+{% block breadcrumb %}Edit User{% endblock %}
+
+{% block content %}
+<a href="{% url 'manage_users' %}" class="edu-back">
+  <i class="bi bi-arrow-left"></i> Back to User Management
+</a>
+
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Administration</div>
+  <h1>Edit Account: @{{ target_user.username }}</h1>
+</div>
+
+<div style="max-width: 600px;">
+    <div class="edu-card">
+        <form method="post">
+            {% csrf_token %}
+            <div class="edu-form-row">
+                <div class="edu-form-group">
+                    <label>First Name</label>
+                    <input type="text" name="first_name" value="{{ target_user.first_name }}">
+                </div>
+                <div class="edu-form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" value="{{ target_user.last_name }}">
+                </div>
+            </div>
+            <div class="edu-form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" value="{{ target_user.email }}">
+            </div>
+            
+            <div class="edu-form-group">
+                <label>Campus Assignment</label>
+                <select name="campus_id">
+                    <option value="">— No Campus (Global) —</option>
+                    {% for c in campuses %}
+                    <option value="{{ c.pk }}" {% if c.pk == target_user.userprofile.campus_id %}selected{% endif %}>
+                        {{ c.name }} ({{ c.code }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="edu-form-group">
+                <label>Assigned Role</label>
+                <select name="role" {% if target_user == request.user %}disabled{% endif %}>
+                    <option value="STUDENT" {% if target_user.userprofile.role == 'STUDENT' %}selected{% endif %}>Student</option>
+                    <option value="STAFF" {% if target_user.userprofile.role == 'STAFF' %}selected{% endif %}>Staff</option>
+                    <option value="OWNER" {% if target_user.userprofile.role == 'OWNER' %}selected{% endif %}>Owner</option>
+                </select>
+                {% if target_user == request.user %}
+                <small style="color: var(--text-muted); font-size: 11px;">You cannot change your own role.</small>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 14px; margin-top: 10px;">
+                <i class="bi bi-save"></i> Commit Changes
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

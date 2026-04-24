@@ -1,0 +1,411 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.contrib.auth.models import User
+from django.db import transaction
+
+from .models import Broadcast, Campus, UserProfile
+from .utils import (
+    get_user_campuses,
+    # get_scoped_broadcasts,  # removed in Phase 2 — not in new utils
+    require_roles,
+)
+
+
+# ─── Public landing ──────────────────────────────────────────
+
+def landing(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    from students.models import Student
+    from staff.models import Staff
+    ctx = {
+        'total_campuses': Campus.objects.count(),
+        'total_students': Student.objects.count(),
+        'total_staff': Staff.objects.count(),
+    }
+    return render(request, 'landing.html', ctx)
+
+
+# ─── Registration ────────────────────────────────────────────
+
+def register_landing(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    return render(request, 'authentication/register_landing.html')
+
+
+@transaction.atomic
+def register_owner(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        campus_name = request.POST.get('campus_name', '').strip()
+        campus_city = request.POST.get('campus_city', '').strip()
+
+        errors = []
+        if not username:
+            errors.append('Username is required.')
+        elif User.objects.filter(username=username).exists():
+            errors.append('Username already taken.')
+        if not password or len(password) < 6:
+            errors.append('Password must be at least 6 characters.')
+        if not campus_name:
+            errors.append('Campus name is required.')
+
+        if errors:
+            for e in errors:
+                messages.error(request, e)
+            return render(request, 'authentication/register_owner.html')
+
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password,
+            first_name=first_name,
+            last_name=last_name,
+        )
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        profile.role = 'OWNER'
+        profile.save(update_fields=['role'])
+        campus = Campus.objects.create(
+            name=campus_name,
+            city=campus_city,
+            owner=profile,
+        )
+        profile.campus = campus
+        profile.save(update_fields=['campus'])
+        login(request, user)
+        messages.success(
+            request,
+            f"Welcome {first_name or username}! Your campus {campus.code} is live."
+        )
+        return redirect('dashboard')
+
+    return render(request, 'authentication/register_owner.html')
+
+
+# ─── Login / logout ──────────────────────────────────────────
+
+def login_view(request):
+    if request.method == 'POST':
+        uname = request.POST.get('username', '')
+        pword = request.POST.get('password', '')
+        user = authenticate(request, username=uname, password=pword)
+        if user is not None:
+            login(request, user)
+            return redirect('dashboard')
+        messages.error(request, 'Invalid username or password.')
+    return render(request, 'authentication/login.html')
+
+
+def logout_view(request):
+    logout(request)
+    messages.info(request, 'You have been signed out.')
+    return redirect('login')
+
+
+# ─── Dashboard dispatcher ────────────────────────────────────
+
+@login_required
+def dashboard(request):
+    try:
+        profile = request.user.userprofile
+    except UserProfile.DoesNotExist:
+        return redirect('login')
+
+    role = profile.role
+    if role == 'SUPERADMIN' or request.user.is_superuser:
+        return redirect('admin_dashboard')
+    if role == 'OWNER':
+        return redirect('owner_dashboard')
+    if role == 'STAFF':
+        return redirect('teacher_dashboard')
+    if role == 'STUDENT':
+        return redirect('student_dashboard')
+    return redirect('login')
+
+
+@login_required
+@require_roles('SUPERADMIN')
+def admin_dashboard(request):
+    from students.models import Student
+    from staff.models import Staff
+    from marketplace.models import FranchiseListing
+    ctx = {
+        'total_campuses': Campus.objects.count(),
+        'total_students': Student.objects.count(),
+        'total_staff': Staff.objects.count(),
+        'total_listings': FranchiseListing.objects.filter(status='ACTIVE').count(),
+        'campuses': Campus.objects.select_related('owner__user').all()[:10],
+        'broadcasts': get_scoped_broadcasts(request.user).order_by('-sent_at')[:5],
+    }
+    return render(request, 'authentication/admin_dashboard.html', ctx)
+
+
+@login_required
+@require_roles('OWNER')
+def owner_dashboard(request):
+    from students.models import Student
+    from staff.models import Staff
+    from fees.models import Payment
+    from marketplace.models import FranchiseListing, FranchiseOffer
+
+    profile = request.user.userprofile
+    campuses = get_user_campuses(request.user)
+    students_qs = Student.objects.filter(campus__in=campuses)
+    staff_qs = Staff.objects.filter(campus__in=campuses)
+    pending_payments = Payment.objects.filter(
+        campus__in=campuses, status='PENDING'
+    ).count()
+    my_listings = FranchiseListing.objects.filter(seller=profile).count()
+    received_offers = FranchiseOffer.objects.filter(
+        listing__seller=profile, status='PENDING'
+    ).count()
+
+    ctx = {
+        'profile': profile,
+        'campuses': campuses,
+        'total_students': students_qs.count(),
+        'total_staff': staff_qs.count(),
+        'pending_payments': pending_payments,
+        'my_listings': my_listings,
+        'received_offers': received_offers,
+        'broadcasts': get_scoped_broadcasts(request.user).order_by('-sent_at')[:5],
+    }
+    return render(request, 'authentication/owner_dashboard.html', ctx)
+
+
+# ─── Broadcasts ──────────────────────────────────────────────
+
+@login_required
+def broadcast_alerts(request):
+    profile = request.user.userprofile
+    role = profile.role
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        if action == 'delete_all':
+            get_scoped_broadcasts(request.user, include_system_wide=False)\
+                .filter(author=request.user, is_draft=False).delete()
+            messages.success(request, 'Broadcast history cleared.')
+            return redirect('broadcast')
+
+        if action == 'delete_single':
+            broadcast_id = request.POST.get('broadcast_id')
+            Broadcast.objects.filter(id=broadcast_id, author=request.user).delete()
+            return redirect('broadcast')
+
+        title = request.POST.get('title', '').strip()
+        message_body = request.POST.get('message', '').strip()
+        if title and message_body:
+            campus_for_broadcast = None
+            if role == 'OWNER':
+                campus_id = request.POST.get('campus_id')
+                if campus_id:
+                    campus_for_broadcast = get_user_campuses(request.user).filter(
+                        pk=campus_id
+                    ).first()
+            elif role == 'STAFF':
+                campus_for_broadcast = profile.campus
+            Broadcast.objects.create(
+                title=title,
+                target_audience=request.POST.get('target', 'All'),
+                priority=request.POST.get('priority', 'Medium'),
+                message=message_body,
+                author=request.user,
+                is_draft=(action == 'save_draft'),
+                campus=campus_for_broadcast,
+            )
+            messages.success(
+                request,
+                'Draft saved.' if action == 'save_draft' else 'Broadcast sent.'
+            )
+            return redirect('broadcast')
+
+    history = get_scoped_broadcasts(request.user).filter(
+        is_draft=False
+    ).order_by('-sent_at')
+    drafts = Broadcast.objects.filter(
+        author=request.user, is_draft=True
+    ).order_by('-sent_at')
+    return render(request, 'authentication/broadcast.html', {
+        'history': history,
+        'drafts': drafts,
+        'campuses': get_user_campuses(request.user),
+    })
+
+
+# ─── Profile ─────────────────────────────────────────────────
+
+@login_required
+def profile(request):
+    return render(request, 'authentication/profile.html', {'user': request.user})
+
+
+# ─── User management ─────────────────────────────────────────
+
+@login_required
+@require_roles('OWNER', 'SUPERADMIN')
+def admin_create_user(request):
+    profile = request.user.userprofile
+    if profile.role == 'SUPERADMIN' or request.user.is_superuser:
+        campuses = Campus.objects.all()
+    else:
+        campuses = Campus.objects.filter(owner=profile)
+
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
+        role = request.POST.get('role', '')
+        campus_id = request.POST.get('campus', '')
+
+        errors = []
+        if not username:
+            errors.append('Username is required.')
+        elif User.objects.filter(username=username).exists():
+            errors.append('Username already taken.')
+        if not password or len(password) < 6:
+            errors.append('Password must be at least 6 characters.')
+        if role not in ('STUDENT', 'STAFF'):
+            errors.append('Role must be STUDENT or STAFF.')
+
+        campus = None
+        if campus_id:
+            campus = campuses.filter(pk=campus_id).first()
+            if campus is None:
+                errors.append('Invalid campus.')
+
+        if errors:
+            for e in errors:
+                messages.error(request, e)
+            return render(request, 'authentication/admin_create_user.html', {
+                'campuses': campuses,
+            })
+
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password,
+            first_name=first_name,
+            last_name=last_name,
+        )
+        up, _ = UserProfile.objects.get_or_create(user=user)
+        up.role = role
+        up.campus = campus
+        up.save()  # signal creates Student or Staff record
+
+        messages.success(
+            request,
+            f'User @{username} created. Password: {password}'
+        )
+        return redirect('admin_create_user')
+
+    return render(request, 'authentication/admin_create_user.html', {
+        'campuses': campuses,
+    })
+
+
+@login_required
+@require_roles('OWNER', 'SUPERADMIN')
+def manage_users(request):
+    campuses = get_user_campuses(request.user)
+    selected_campus_id = request.GET.get('campus_id')
+
+    staff_users = User.objects.filter(
+        userprofile__role='STAFF',
+        userprofile__campus__in=campuses,
+    ).select_related('userprofile__campus')
+
+    student_users = User.objects.filter(
+        userprofile__role='STUDENT',
+        userprofile__campus__in=campuses,
+    ).select_related('userprofile__campus')
+
+    if selected_campus_id:
+        staff_users = staff_users.filter(
+            userprofile__campus_id=selected_campus_id
+        )
+        student_users = student_users.filter(
+            userprofile__campus_id=selected_campus_id
+        )
+
+    return render(request, 'authentication/manage_users.html', {
+        'staff_list': staff_users,
+        'student_list': student_users,
+        'campuses': campuses,
+        'selected_campus_id': selected_campus_id,
+    })
+
+
+def _can_edit_target(acting_user, target_user):
+    if acting_user.is_superuser:
+        return True
+    try:
+        acting_profile = acting_user.userprofile
+    except UserProfile.DoesNotExist:
+        return False
+    if acting_profile.role != 'OWNER':
+        return False
+    try:
+        target_campus = target_user.userprofile.campus
+    except UserProfile.DoesNotExist:
+        return False
+    if target_campus is None:
+        return False
+    return get_user_campuses(acting_user).filter(pk=target_campus.pk).exists()
+
+
+@login_required
+@require_roles('OWNER', 'SUPERADMIN')
+def edit_user(request, user_id):
+    target_user = get_object_or_404(User, id=user_id)
+    if not _can_edit_target(request.user, target_user):
+        messages.error(request, 'Permission denied.')
+        return redirect('manage_users')
+    campuses = get_user_campuses(request.user)
+    if request.method == 'POST':
+        target_user.first_name = request.POST.get('first_name', '')
+        target_user.last_name = request.POST.get('last_name', '')
+        target_user.email = request.POST.get('email', '')
+        campus_id = request.POST.get('campus_id')
+        if campus_id and campuses.filter(pk=campus_id).exists():
+            target_user.userprofile.campus_id = campus_id
+            target_user.userprofile.save(update_fields=['campus'])
+        role = request.POST.get('role')
+        if role in ('STAFF', 'STUDENT') and target_user != request.user:
+            target_user.userprofile.role = role
+            target_user.userprofile.save(update_fields=['role'])
+        target_user.save()
+        messages.success(request, f"User {target_user.username} updated.")
+        return redirect('manage_users')
+    return render(request, 'authentication/edit_user.html', {
+        'target_user': target_user,
+        'campuses': campuses,
+    })
+
+
+@login_required
+@require_roles('OWNER', 'SUPERADMIN')
+def delete_user(request, user_id):
+    target_user = get_object_or_404(User, id=user_id)
+    if not _can_edit_target(request.user, target_user):
+        messages.error(request, 'Permission denied.')
+        return redirect('manage_users')
+    if request.method == 'POST':
+        if target_user == request.user:
+            messages.error(request, "You cannot delete your own account.")
+        else:
+            target_user.delete()
+            messages.success(request, f"User {target_user.username} deleted.")
+    return redirect('manage_users')
