@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">My Account</div>
+  <h1>{{ student.user.get_full_name|default:student.user.username }}</h1>
+  <p style="font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-soft); margin-top: var(--space-2);">
+    @{{ student.user.username }}
+  </p>
+</div>
+
+{% if student %}
+<div class="edu-grid-3" style="margin-bottom: var(--space-6);">
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-mortarboard" style="color: var(--ink-coral);"></i>
+      Academic
+    </div>
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr>
+        <td class="dash-label">Campus</td>
+        <td class="dash-value">{{ student.campus.name|default:"—" }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Grade Level</td>
+        <td class="dash-value">{{ student.grade_level|default:"—" }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Section</td>
+        <td class="dash-value">{{ student.section|default:"—" }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Roll No.</td>
+        <td class="dash-value">{{ student.roll_number|default:"—" }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-person" style="color: var(--ink-coral);"></i>
+      Personal
+    </div>
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr>
+        <td class="dash-label">Date of Birth</td>
+        <td class="dash-value">{{ student.date_of_birth|date:"M d, Y"|default:"—" }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Email</td>
+        <td class="dash-value">{{ student.user.email|default:"—" }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Enrolled</td>
+        <td class="dash-value">{{ student.enrolled_at|date:"M Y"|default:"—" }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-people" style="color: var(--ink-coral);"></i>
+      Guardian
+    </div>
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr>
+        <td class="dash-label">Name</td>
+        <td class="dash-value">{{ student.guardian_name|default:"—" }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Phone</td>
+        <td class="dash-value">{{ student.guardian_phone|default:"—" }}</td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+{% else %}
+<div class="edu-card">
+  <div class="edu-empty">
+    <i class="bi bi-person-x"></i>
+    <p>No student profile found.</p>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  .dash-label {
+    font-family: var(--font-ui);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    white-space: nowrap;
+    width: 40%;
+  }
+  .dash-value {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--ink);
+    padding: var(--space-2) 0;
+  }
+</style>
+{% endblock %}

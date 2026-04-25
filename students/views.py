@@ -6,7 +6,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
-# from .models import Student  # moved to authentication.models — Phase 3
+from .models import Student
 from authentication.utils import (
     get_user_campuses,
     get_scoped_students,
@@ -183,44 +183,12 @@ def export_students_csv(request):
 
 @login_required
 def student_dashboard(request):
-    from academics.models import Grade
-    from attendance.models import Attendance
-    from fees.models import Payment
-
     try:
         student = Student.objects.select_related('campus').get(
             user=request.user
         )
     except Student.DoesNotExist:
-        messages.error(request, 'Student profile not found.')
-        return redirect('login')
-
-    grades = Grade.objects.filter(student=student).order_by('-exam_date')
-    all_attendance = Attendance.objects.filter(student=student)
-    total_attendance = all_attendance.count()
-    present = all_attendance.filter(status='PRESENT').count()
-    attendance_pct = round(
-        (present / total_attendance * 100) if total_attendance else 0
-    )
-    attendance = all_attendance.order_by('-date')[:30]
-
-    payments = Payment.objects.filter(student=student)
-    pending_payments = payments.filter(status='PENDING').count()
-
-    broadcasts = get_scoped_broadcasts(request.user).filter(
-        is_draft=False
-    ).order_by('-sent_at')[:5]
-
-    ctx = {
+        student = None
+    return render(request, 'students/dashboard.html', {
         'student': student,
-        'grades': grades,
-        'attendance': attendance,
-        'attendance_pct': attendance_pct,
-        'grades_count': grades.count(),
-        'pending_payments': pending_payments,
-        'broadcasts': broadcasts,
-        'campus_students_count': Student.objects.filter(
-            campus=student.campus
-        ).count(),
-    }
-    return render(request, 'students/student_dashboard.html', ctx)
+    })

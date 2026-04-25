@@ -4,10 +4,8 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
-# from .models import Staff            # moved to authentication.models — Phase 3
-# from attendance.models import Attendance  # moved to authentication.models — Phase 3
-# from academics.models import Grade    # moved to authentication.models — Phase 3
-from authentication.models import Broadcast
+from .models import Staff
+from authentication.models import Broadcast, Grade, Attendance
 from authentication.utils import (
     get_user_campuses,
     get_scoped_staff,
@@ -107,37 +105,15 @@ def staff_delete(request, pk):
 @login_required
 @require_roles('STAFF')
 def teacher_dashboard(request):
-    teacher = _teacher_from_user(request.user)
-    if not teacher:
-        messages.error(request, 'Staff profile not found.')
-        return redirect('login')
-
-    profile = request.user.userprofile
-    assigned = teacher.assigned_students.all()
-    today = date.today()
-
-    present_today = Attendance.objects.filter(
-        student__in=assigned, date=today, status='PRESENT'
-    ).count()
-
-    recent_grades = Grade.objects.filter(
-        entered_by=teacher
-    ).order_by('-created_at')[:5]
-
-    broadcasts = Broadcast.objects.filter(
-        campus=profile.campus
-    ).order_by('-sent_at')[:5]
-
-    ctx = {
-        'teacher': teacher,
-        'profile': profile,
-        'total_students': assigned.count(),
-        'present_today': present_today,
-        'total_grades': Grade.objects.filter(entered_by=teacher).count(),
-        'recent_grades': recent_grades,
-        'broadcasts': broadcasts,
-    }
-    return render(request, 'staff/teacher_dashboard.html', ctx)
+    try:
+        staff = Staff.objects.select_related('campus').get(
+            user=request.user
+        )
+    except Staff.DoesNotExist:
+        staff = None
+    return render(request, 'staff/dashboard.html', {
+        'staff': staff,
+    })
 
 
 @login_required
@@ -163,7 +139,7 @@ def teacher_student_detail(request, pk):
         return redirect('login')
     student = get_object_or_404(teacher.assigned_students, pk=pk)
 
-    grades = Grade.objects.filter(student=student).order_by('-exam_date')
+    grades = Grade.objects.filter(student=student).order_by('-recorded_at')
     all_attendance = Attendance.objects.filter(student=student)
     total = all_attendance.count()
     present = all_attendance.filter(status='PRESENT').count()
@@ -261,11 +237,9 @@ def teacher_enter_grades(request):
 @login_required
 @require_roles('STAFF')
 def teacher_broadcasts(request):
-    profile = request.user.userprofile
     broadcasts = Broadcast.objects.filter(
-        campus=profile.campus
-    ).order_by('-sent_at')
+        campus__in=get_user_campuses(request.user)
+    ).order_by('-created_at')
     return render(request, 'staff/teacher_broadcasts.html', {
         'broadcasts': broadcasts,
-        'profile': profile,
     })

@@ -18,7 +18,8 @@ urlpatterns = [
     # App routes
     path('students/', include('students.urls')),
     path('staff/', include('staff.urls')),
-    path('attendance/', include('attendance.urls')),
+    # TODO: re-enable when attendance views rewritten post-mini-project
+    # path('attendance/', include('attendance.urls')),
     path('fees/', include('fees.urls')),
     path('fee-collection/', fee_views.fee_dashboard, name='fee_dashboard'),
     path('documents/', include('documents.urls')),

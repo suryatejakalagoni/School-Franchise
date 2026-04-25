@@ -28,4 +28,7 @@ urlpatterns = [
 
     # Admin create user
     path('admin/create-user/', views.admin_create_user, name='admin_create_user'),
+
+    # Campuses
+    path('campuses/', views.campus_list, name='campus_list'),
 ]

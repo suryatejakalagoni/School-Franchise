@@ -161,7 +161,7 @@ def owner_dashboard(request):
     pending_payments = Payment.objects.filter(
         campus__in=campuses, status='PENDING'
     ).count()
-    my_listings = FranchiseListing.objects.filter(seller=profile).count()
+    my_listings = FranchiseListing.objects.filter(seller=profile)
     received_offers = FranchiseOffer.objects.filter(
         listing__seller=profile, status='PENDING'
     ).count()
@@ -308,6 +308,24 @@ def admin_create_user(request):
         return redirect('admin_create_user')
 
     return render(request, 'authentication/admin_create_user.html', {
+        'campuses': campuses,
+    })
+
+
+@login_required
+@require_roles('OWNER', 'SUPERADMIN')
+def campus_list(request):
+    from django.db.models import Count
+    profile = request.user.profile
+    if profile.role == 'SUPERADMIN' or request.user.is_superuser:
+        campuses = Campus.objects.all()
+    else:
+        campuses = get_user_campuses(request.user)
+    campuses = campuses.annotate(
+        student_count=Count('students', distinct=True),
+        staff_count=Count('staff', distinct=True),
+    ).select_related('owner__user').order_by('name')
+    return render(request, 'authentication/campus_list.html', {
         'campuses': campuses,
     })
 
