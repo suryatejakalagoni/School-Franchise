@@ -27,13 +27,12 @@
         margin-bottom:8px;">{{ listing.title }}</h1>
       <p style="color:var(--text-muted);font-size:13px;
         margin-bottom:6px;">
-        {{ listing.seller_campus.name|default:"" }}
-        {% if listing.seller_campus.city %}
-          — {{ listing.seller_campus.city }}{% endif %}
+        {{ listing.seller.user.get_full_name|default:listing.seller.user.username }}
+        <br>{{ listing.campuses_included.count }} campus{{ listing.campuses_included.count|pluralize:"es" }} included
       </p>
       <p style="font-size:12px;color:var(--text-muted);">
         Listed by <strong style="color:var(--accent);">
-          {{ listing.seller_campus.name|default:"System" }}
+          {{ listing.seller.user.get_full_name|default:"System" }}
         </strong> · {{ listing.created_at|date:"d M Y" }}
         · <i class="bi bi-eye"></i> {{ listing.views_count }} views
       </p>
@@ -42,7 +41,7 @@
         <div style="font-size:36px;font-weight:700;
           color:var(--accent);
           font-family:'Playfair Display',serif;">
-          ₹{{ listing.asking_price|floatformat:0 }}
+          ₹{{ listing.asking_price_inr|floatformat:0 }}
         </div>
         <div style="font-size:11px;color:var(--text-muted);
           letter-spacing:1px;text-transform:uppercase;">

@@ -48,11 +48,11 @@
       margin-bottom:6px;">{{ l.title }}</div>
     <div style="font-size:12px;color:var(--text-muted);
       margin-bottom:12px;">
-      {{ l.seller_campus.name|default:"—" }}
+      {{ l.seller.user.get_full_name|default:l.seller.user.username }} · {{ l.campuses_included.count }} campus{{ l.campuses_included.count|pluralize:"es" }}
     </div>
     <div style="font-size:22px;font-weight:700;
       color:var(--accent);margin-bottom:16px;">
-      ₹{{ l.asking_price|floatformat:0 }}
+      ₹{{ l.asking_price_inr|floatformat:0 }}
     </div>
     <a href="{% url 'listing_detail' l.pk %}"
       class="btn-secondary btn-sm"

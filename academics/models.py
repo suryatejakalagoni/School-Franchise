@@ -1,1 +1,1 @@
-# Models moved to authentication.models in Phase 2.
+from authentication.models import Grade  # noqa: F401 - re-export

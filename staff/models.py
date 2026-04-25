@@ -1,1 +1,1 @@
-# Models moved to authentication.models in Phase 2.
+from authentication.models import Staff  # noqa: F401 - re-export

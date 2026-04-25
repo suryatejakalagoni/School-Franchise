@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python manage.py verify_educore)",
+      "Bash(python manage.py check --deploy)",
+      "Bash(python manage.py runserver 127.0.0.1:8765)",
+      "Bash(curl -s -o /dev/null -w \"landing: %{http_code}\\\\n\" http://127.0.0.1:8765/)",
+      "Bash(curl -s -o /dev/null -w \"login: %{http_code}\\\\n\" http://127.0.0.1:8765/auth/login/)",
+      "Bash(curl -s -o /dev/null -w \"register_owner: %{http_code}\\\\n\" http://127.0.0.1:8765/auth/register/owner/)",
+      "Bash(curl -s -o /dev/null -w \"admin: %{http_code}\\\\n\" http://127.0.0.1:8765/admin/)",
+      "Bash(python manage.py shell -c \"from django.contrib.auth.models import User; [print\\(u.username\\) for u in User.objects.filter\\(username__startswith='staff_'\\)[:3]]; print\\('---'\\); [print\\(u.username\\) for u in User.objects.filter\\(username__startswith='student_'\\)[:3]]\")",
+      "Bash(curl -s -b /tmp/c_student_aks-001_001.txt http://127.0.0.1:8765/students/dashboard/)",
+      "Bash(curl -s -b /tmp/c_student_aks-001_001.txt -o /tmp/out.html -w \"%{http_code}\" http://127.0.0.1:8765/students/dashboard/)",
+      "Bash(curl -s -b /tmp/c_owner_001.txt -o /tmp/out.html -w \"%{http_code}\" http://127.0.0.1:8765/marketplace/exchange/listings/1/)",
+      "Bash(curl -s -b /tmp/c_owner_001.txt -o /tmp/out.html -w \"%{http_code}\" http://127.0.0.1:8765/students/1/)",
+      "Bash(curl -s -b /tmp/c_owner_001.txt -o /tmp/out.html -w \"%{http_code}\" http://127.0.0.1:8765/staff/1/)",
+      "Bash(curl -s -b /tmp/c_owner_001.txt -o /tmp/out.html -w \"%{http_code}\" http://127.0.0.1:8765/branches/1/)",
+      "Bash(curl -s -b /tmp/c_staff_aks-001_001.txt -o /tmp/out.html -w \"%{http_code}\" http://127.0.0.1:8765/staff/teacher/students/1/)"
+    ]
+  }
+}

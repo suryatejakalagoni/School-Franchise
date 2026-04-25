@@ -66,6 +66,28 @@
           placeholder="e.g. Akshara Network — Premium Acquisition"
           required>
       </div>
+
+      <div class="edu-form-group">
+        <label>Network Name</label>
+        <input type="text" name="network_name"
+          placeholder="e.g. Akshara Schools Pvt Ltd"
+          required>
+      </div>
+
+      <div class="edu-form-group">
+        <label>Segment</label>
+        <select name="segment" required>
+          <option value="PRE_PRIMARY">Pre-Primary</option>
+          <option value="K12">K-12 School</option>
+          <option value="INTERNATIONAL">International Curriculum</option>
+          <option value="BUDGET">Budget / Low-Fee</option>
+          <option value="VOCATIONAL">Vocational / Skill</option>
+          <option value="RURAL">Rural / Community</option>
+          <option value="PREMIUM">Premium</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+
       <div class="edu-form-group">
         <label>Description</label>
         <textarea name="description" rows="4"
@@ -73,34 +95,43 @@
         </textarea>
       </div>
 
+      <div class="edu-form-group">
+        <label>Key Highlights (optional)</label>
+        <textarea name="highlights" rows="3"></textarea>
+      </div>
+
       <div class="edu-form-row">
         <div class="edu-form-group">
           <label>Asking Price (₹)</label>
-          <input type="number" name="asking_price" min="0" step="1"
+          <input type="number" name="asking_price_inr" min="0" step="1"
             placeholder="e.g. 5000000" required>
         </div>
         <div class="edu-form-group">
-          <label>Campus</label>
-          <select name="seller_campus">
-            <option value="">— Select Campus —</option>
-            {% for c in campuses %}
-            <option value="{{ c.pk }}">
-              {{ c.name }} ({{ c.code }})
-            </option>
-            {% endfor %}
-          </select>
+          <label>Annual Revenue (₹)</label>
+          <input type="number" name="annual_revenue_inr"
+            value="0" min="0">
         </div>
+      </div>
+
+      <div class="edu-form-group">
+        <label>Campuses included in this network</label>
+        <select name="campuses_included" multiple required size="6">
+          {% for c in campuses %}
+            <option value="{{ c.id }}">{{ c.name }}{% if c.city %} — {{ c.city }}{% endif %}</option>
+          {% endfor %}
+        </select>
+        <small>Hold Ctrl/Cmd to select multiple. A listing represents a whole network being sold.</small>
       </div>
 
       <div class="edu-form-row">
         <div class="edu-form-group">
           <label>Number of Branches</label>
-          <input type="number" name="branches_count" 
+          <input type="number" name="branch_count"
             value="1" min="1">
         </div>
         <div class="edu-form-group">
           <label>Total Students</label>
-          <input type="number" name="students_count" 
+          <input type="number" name="total_students"
             value="0" min="0">
         </div>
       </div>
@@ -108,26 +139,19 @@
       <div class="edu-form-row">
         <div class="edu-form-group">
           <label>Total Staff</label>
-          <input type="number" name="staff_count" value="0" min="0">
+          <input type="number" name="total_staff" value="0" min="0">
         </div>
         <div class="edu-form-group">
           <label>Years Operating</label>
-          <input type="number" name="years_operating" 
+          <input type="number" name="years_operating"
             value="0" min="0">
         </div>
       </div>
 
-      <div class="edu-form-row">
-        <div class="edu-form-group">
-          <label>Annual Revenue (₹)</label>
-          <input type="number" name="annual_revenue" 
-            value="0" min="0">
-        </div>
-        <div class="edu-form-group">
-          <label>Headquarters</label>
-          <input type="text" name="headquarters" 
-            placeholder="City, State">
-        </div>
+      <div class="edu-form-group">
+        <label>Geography</label>
+        <input type="text" name="geography"
+          placeholder="City, State">
       </div>
 
       <button type="submit" class="btn-primary"

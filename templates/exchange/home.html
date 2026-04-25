@@ -43,7 +43,7 @@
           </div>
           <div style="font-size:11px;color:var(--text-muted);
             margin-top:3px;">
-            {{ l.seller_campus.name|default:"—" }}
+            {{ l.seller.user.get_full_name|default:l.seller.user.username }} · {{ l.campuses_included.count }} campus{{ l.campuses_included.count|pluralize:"es" }}
           </div>
           <span class="badge {% if l.listing_type == 'FOR_SALE' %}badge-gold{% else %}badge-blue{% endif %}" style="margin-top:4px;font-size:10px;">
             {% if l.listing_type == 'FOR_SALE' %}For Sale{% else %}Seeking{% endif %}
@@ -51,7 +51,7 @@
         </div>
         <div style="text-align:right;">
           <div style="color:var(--accent);font-weight:700;font-size:14px;">
-            ₹{{ l.asking_price|floatformat:0 }}
+            ₹{{ l.asking_price_inr|floatformat:0 }}
           </div>
           <a href="{% url 'listing_detail' l.pk %}" 
             class="btn-secondary btn-sm" style="margin-top:8px;">

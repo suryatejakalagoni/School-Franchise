@@ -8,7 +8,7 @@ from django.db import transaction
 from .models import Broadcast, Campus, UserProfile
 from .utils import (
     get_user_campuses,
-    # get_scoped_broadcasts,  # removed in Phase 2 — not in new utils
+    get_scoped_broadcasts,
     require_roles,
 )
 
@@ -18,8 +18,7 @@ from .utils import (
 def landing(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
-    from students.models import Student
-    from staff.models import Staff
+    from .models import Student, Staff
     ctx = {
         'total_campuses': Campus.objects.count(),
         'total_students': Student.objects.count(),
@@ -79,8 +78,7 @@ def register_owner(request):
             city=campus_city,
             owner=profile,
         )
-        profile.campus = campus
-        profile.save(update_fields=['campus'])
+
         login(request, user)
         messages.success(
             request,
@@ -116,7 +114,7 @@ def logout_view(request):
 @login_required
 def dashboard(request):
     try:
-        profile = request.user.userprofile
+        profile = request.user.profile
     except UserProfile.DoesNotExist:
         return redirect('login')
 
@@ -135,16 +133,16 @@ def dashboard(request):
 @login_required
 @require_roles('SUPERADMIN')
 def admin_dashboard(request):
-    from students.models import Student
-    from staff.models import Staff
+    from .models import Student, Staff
     from marketplace.models import FranchiseListing
     ctx = {
         'total_campuses': Campus.objects.count(),
         'total_students': Student.objects.count(),
         'total_staff': Staff.objects.count(),
-        'total_listings': FranchiseListing.objects.filter(status='ACTIVE').count(),
-        'campuses': Campus.objects.select_related('owner__user').all()[:10],
-        'broadcasts': get_scoped_broadcasts(request.user).order_by('-sent_at')[:5],
+        'total_owners': UserProfile.objects.filter(role='OWNER').count(),
+        'active_listings': FranchiseListing.objects.filter(status='OPEN').count(),
+        'recent_campuses': Campus.objects.select_related('owner__user').order_by('-created_at')[:10],
+        'broadcasts': get_scoped_broadcasts(request.user).order_by('-created_at')[:5],
     }
     return render(request, 'authentication/admin_dashboard.html', ctx)
 
@@ -152,12 +150,11 @@ def admin_dashboard(request):
 @login_required
 @require_roles('OWNER')
 def owner_dashboard(request):
-    from students.models import Student
-    from staff.models import Staff
+    from .models import Student, Staff
     from fees.models import Payment
     from marketplace.models import FranchiseListing, FranchiseOffer
 
-    profile = request.user.userprofile
+    profile = request.user.profile
     campuses = get_user_campuses(request.user)
     students_qs = Student.objects.filter(campus__in=campuses)
     staff_qs = Staff.objects.filter(campus__in=campuses)
@@ -177,7 +174,7 @@ def owner_dashboard(request):
         'pending_payments': pending_payments,
         'my_listings': my_listings,
         'received_offers': received_offers,
-        'broadcasts': get_scoped_broadcasts(request.user).order_by('-sent_at')[:5],
+        'broadcasts': get_scoped_broadcasts(request.user).order_by('-created_at')[:5],
     }
     return render(request, 'authentication/owner_dashboard.html', ctx)
 
@@ -186,7 +183,7 @@ def owner_dashboard(request):
 
 @login_required
 def broadcast_alerts(request):
-    profile = request.user.userprofile
+    profile = request.user.profile
     role = profile.role
 
     if request.method == 'POST':
@@ -217,10 +214,9 @@ def broadcast_alerts(request):
                 campus_for_broadcast = profile.campus
             Broadcast.objects.create(
                 title=title,
-                target_audience=request.POST.get('target', 'All'),
-                priority=request.POST.get('priority', 'Medium'),
-                message=message_body,
-                author=request.user,
+                audience=request.POST.get('target', 'All'),
+                body=message_body,
+                author=request.user.profile,
                 is_draft=(action == 'save_draft'),
                 campus=campus_for_broadcast,
             )
@@ -232,10 +228,10 @@ def broadcast_alerts(request):
 
     history = get_scoped_broadcasts(request.user).filter(
         is_draft=False
-    ).order_by('-sent_at')
+    ).order_by('-created_at')
     drafts = Broadcast.objects.filter(
-        author=request.user, is_draft=True
-    ).order_by('-sent_at')
+        author=request.user.profile, is_draft=True
+    ).order_by('-created_at')
     return render(request, 'authentication/broadcast.html', {
         'history': history,
         'drafts': drafts,
@@ -255,7 +251,7 @@ def profile(request):
 @login_required
 @require_roles('OWNER', 'SUPERADMIN')
 def admin_create_user(request):
-    profile = request.user.userprofile
+    profile = request.user.profile
     if profile.role == 'SUPERADMIN' or request.user.is_superuser:
         campuses = Campus.objects.all()
     else:
@@ -316,29 +312,24 @@ def admin_create_user(request):
     })
 
 
-@login_required
 @require_roles('OWNER', 'SUPERADMIN')
 def manage_users(request):
     campuses = get_user_campuses(request.user)
     selected_campus_id = request.GET.get('campus_id')
 
     staff_users = User.objects.filter(
-        userprofile__role='STAFF',
-        userprofile__campus__in=campuses,
-    ).select_related('userprofile__campus')
+        profile__role='STAFF',
+        staff_record__campus__in=campuses,
+    ).select_related('profile', 'staff_record__campus')
 
     student_users = User.objects.filter(
-        userprofile__role='STUDENT',
-        userprofile__campus__in=campuses,
-    ).select_related('userprofile__campus')
+        profile__role='STUDENT',
+        student_record__campus__in=campuses,
+    ).select_related('profile', 'student_record__campus')
 
     if selected_campus_id:
-        staff_users = staff_users.filter(
-            userprofile__campus_id=selected_campus_id
-        )
-        student_users = student_users.filter(
-            userprofile__campus_id=selected_campus_id
-        )
+        staff_users = staff_users.filter(staff_record__campus_id=selected_campus_id)
+        student_users = student_users.filter(student_record__campus_id=selected_campus_id)
 
     return render(request, 'authentication/manage_users.html', {
         'staff_list': staff_users,
@@ -352,13 +343,13 @@ def _can_edit_target(acting_user, target_user):
     if acting_user.is_superuser:
         return True
     try:
-        acting_profile = acting_user.userprofile
+        acting_profile = acting_user.profile
     except UserProfile.DoesNotExist:
         return False
     if acting_profile.role != 'OWNER':
         return False
     try:
-        target_campus = target_user.userprofile.campus
+        target_campus = target_user.profile.campus
     except UserProfile.DoesNotExist:
         return False
     if target_campus is None:
@@ -380,12 +371,12 @@ def edit_user(request, user_id):
         target_user.email = request.POST.get('email', '')
         campus_id = request.POST.get('campus_id')
         if campus_id and campuses.filter(pk=campus_id).exists():
-            target_user.userprofile.campus_id = campus_id
-            target_user.userprofile.save(update_fields=['campus'])
+            target_user.profile.campus_id = campus_id
+            target_user.profile.save(update_fields=['campus'])
         role = request.POST.get('role')
         if role in ('STAFF', 'STUDENT') and target_user != request.user:
-            target_user.userprofile.role = role
-            target_user.userprofile.save(update_fields=['role'])
+            target_user.profile.role = role
+            target_user.profile.save(update_fields=['role'])
         target_user.save()
         messages.success(request, f"User {target_user.username} updated.")
         return redirect('manage_users')

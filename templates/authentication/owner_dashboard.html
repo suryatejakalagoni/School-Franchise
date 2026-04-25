@@ -46,10 +46,7 @@
         {% for campus in campuses %}
         <tr>
           <td>
-            <a href="{% url 'branch_detail' campus.pk %}" 
-               style="color:#fff; text-decoration:none; font-weight:600;">
               {{ campus.name }}
-            </a>
           </td>
           <td><span class="badge badge-gold">{{ campus.code }}</span></td>
           <td style="color:var(--text-muted);">{{ campus.city|default:"—" }}</td>
@@ -64,9 +61,6 @@
     </div>
     {% endif %}
     <div style="margin-top: 16px;">
-      <a href="{% url 'branch_create' %}" class="btn-secondary btn-sm">
-        <i class="bi bi-plus"></i> Add Campus
-      </a>
     </div>
   </div>
 
@@ -80,10 +74,10 @@
       <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
         <div style="font-weight: 600; font-size: 13px; color: #fff;">{{ b.title }}</div>
         <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-          {{ b.message|truncatechars:80 }}
+          {{ b.body|truncatechars:80 }}
         </div>
         <div style="font-size: 11px; color: var(--accent); margin-top: 6px;">
-          {{ b.sent_at|date:"d M Y" }}
+          {{ b.created_at|date:"d M Y" }}
         </div>
       </div>
       {% endfor %}
@@ -118,7 +112,7 @@
                 {% for l in my_listings %}
                 <tr>
                     <td><a href="{% url 'listing_detail' l.pk %}" style="color: #fff;">{{ l.title }}</a></td>
-                    <td style="color: var(--accent);">₹{{ l.asking_price|floatformat:0 }}</td>
+                    <td style="color: var(--accent);">₹{{ l.asking_price_inr|floatformat:0 }}</td>
                     <td><span class="badge badge-gold">{{ l.status }}</span></td>
                 </tr>
                 {% endfor %}
@@ -141,7 +135,7 @@
             <a href="{% url 'admin_create_user' %}" class="btn-secondary" style="justify-content: center;">
                 <i class="bi bi-person-badge"></i> Add Staff Member
             </a>
-            <a href="{% url 'fee_list' %}" class="btn-secondary" style="justify-content: center;">
+            <a href="{% url 'fee_dashboard' %}" class="btn-secondary" style="justify-content: center;">
                 <i class="bi bi-wallet2"></i> Review Fee Collections
             </a>
         </div>

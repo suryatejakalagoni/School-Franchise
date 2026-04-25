@@ -883,15 +883,7 @@
           <i class="bi bi-grid"></i> Dashboard
         </a>
       </div>
-      <div class="edu-nav__item">
-        <a href="{% url 'branch_list' %}"
-           class="edu-nav__link {% if 'branch' in request.path %}is-active{% endif %}">
-          <i class="bi bi-building"></i> Branches
-        </a>
-        <a href="{% url 'branch_create' %}" class="edu-nav__add" title="Add Branch">
-          <i class="bi bi-plus-circle"></i>
-        </a>
-      </div>
+
       <div class="edu-nav__item">
         <a href="{% url 'student_list' %}"
            class="edu-nav__link {% if 'students' in request.path and 'dashboard' not in request.path %}is-active{% endif %}">
@@ -911,7 +903,7 @@
         </a>
       </div>
       <div class="edu-nav__item">
-        <a href="{% url 'fee_list' %}"
+        <a href="{% url 'fee_dashboard' %}"
            class="edu-nav__link {% if 'fees' in request.path %}is-active{% endif %}">
           <i class="bi bi-wallet2"></i> Fee Collection
         </a>
@@ -933,7 +925,7 @@
         </a>
       </div>
       <div class="edu-nav__item">
-        <a href="{% url 'broadcast_list' %}"
+        <a href="{% url 'broadcast' %}"
            class="edu-nav__link {% if 'broadcast' in request.path %}is-active{% endif %}">
           <i class="bi bi-megaphone"></i> Broadcasts
         </a>
@@ -994,7 +986,7 @@
       EduCore — <span>{% block breadcrumb %}Dashboard{% endblock %}</span>
     </p>
     <div class="edu-topbar__right">
-      <a href="{% url 'broadcast_list' %}" class="edu-topbar__icon-link">
+      <a href="{% url 'broadcast' %}" class="edu-topbar__icon-link">
         <i class="bi bi-megaphone"></i> Broadcasts
       </a>
       <div class="edu-topbar__user">

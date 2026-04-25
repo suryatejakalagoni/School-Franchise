@@ -210,6 +210,7 @@ class Broadcast(models.Model):
             ('STUDENTS', 'Students only'),
         ],
     )
+    is_draft = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -238,6 +239,15 @@ class FranchiseListing(models.Model):
     """
     seller = models.ForeignKey(
         UserProfile, on_delete=models.CASCADE, related_name='listings'
+    )
+    LISTING_TYPE_CHOICES = [
+        ('FOR_SALE', 'For Sale'),
+        ('SEEKING_ACQUISITION', 'Seeking Acquisition'),
+    ]
+    listing_type = models.CharField(
+        max_length=32,
+        choices=LISTING_TYPE_CHOICES,
+        default='FOR_SALE',
     )
     title = models.CharField(max_length=160)
     network_name = models.CharField(max_length=120)

@@ -4,7 +4,7 @@ from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 
-# from .models import Payment  # moved to authentication.models — Phase 3
+from .models import FeeType, Payment
 from authentication.utils import get_user_campuses
 
 
@@ -15,23 +15,23 @@ def fee_dashboard(request):
         'student', 'fee_type', 'campus'
     )
 
-    total_expected = payments.aggregate(Sum('amount'))['amount__sum'] or 0
+    total_expected = payments.aggregate(Sum('amount_paid'))['amount_paid__sum'] or 0
     collected = payments.filter(status='PAID').aggregate(
-        Sum('amount')
-    )['amount__sum'] or 0
+        Sum('amount_paid')
+    )['amount_paid__sum'] or 0
     pending = payments.filter(status='PENDING').aggregate(
-        Sum('amount')
-    )['amount__sum'] or 0
-    overdue = payments.filter(status='OVERDUE').aggregate(
-        Sum('amount')
-    )['amount__sum'] or 0
+        Sum('amount_paid')
+    )['amount_paid__sum'] or 0
+    partial = payments.filter(status='PARTIAL').aggregate(
+        Sum('amount_paid')
+    )['amount_paid__sum'] or 0
 
     return render(request, 'fees/fee_dashboard.html', {
-        'payments': payments.order_by('-due_date'),
+        'payments': payments.order_by('-paid_on'),
         'total_expected': total_expected,
         'collected': collected,
         'pending': pending,
-        'overdue': overdue,
+        'partial': partial,
     })
 
 

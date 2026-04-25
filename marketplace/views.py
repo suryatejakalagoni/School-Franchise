@@ -1,21 +1,22 @@
+from datetime import datetime
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db import models
 from django.utils import timezone
 
 # from .models import FranchiseListing, FranchiseOffer  # moved to authentication.models — Phase 3
 from authentication.models import FranchiseListing, FranchiseOffer, Campus
-from authentication.utils import require_roles
+from authentication.utils import require_roles, get_user_campuses
 
 
 @login_required
 def exchange_home(request):
-    profile = request.user.userprofile
+    profile = request.user.profile
 
     active_listings = FranchiseListing.objects.filter(
-        status='ACTIVE'
-    ).select_related('seller__user', 'seller_campus')
+        status='OPEN'
+    ).select_related('seller__user')
 
     my_listings = FranchiseListing.objects.filter(seller=profile)
     offers_sent = FranchiseOffer.objects.filter(
@@ -36,10 +37,10 @@ def exchange_home(request):
 
 @login_required
 def listing_list(request):
-    profile = request.user.userprofile
+    profile = request.user.profile
     listings = FranchiseListing.objects.filter(
-        status='ACTIVE'
-    ).exclude(seller=profile).select_related('seller_campus')
+        status='OPEN'
+    ).exclude(seller=profile).select_related('seller__user')
 
     listing_type = request.GET.get('type', '')
     if listing_type in ('FOR_SALE', 'SEEKING_ACQUISITION'):
@@ -54,32 +55,36 @@ def listing_list(request):
 @login_required
 @require_roles('OWNER', 'SUPERADMIN')
 def listing_create(request):
-    profile = request.user.userprofile
+    profile = request.user.profile
     if profile.role == 'SUPERADMIN' or request.user.is_superuser:
         campuses = Campus.objects.all()
     else:
         campuses = Campus.objects.filter(owner=profile)
 
     if request.method == 'POST':
-        campus_id = request.POST.get('seller_campus')
-        campus = None
-        if campus_id:
-            campus = campuses.filter(pk=campus_id).first()
+        years_operating = int(request.POST.get('years_operating', 0))
+        founded_year = datetime.now().year - years_operating
 
         listing = FranchiseListing.objects.create(
-            seller=profile,
-            seller_campus=campus,
-            title=request.POST.get('title', '').strip(),
-            description=request.POST.get('description', '').strip(),
-            asking_price=request.POST.get('asking_price') or 0,
-            listing_type=request.POST.get('listing_type', 'FOR_SALE'),
-            branches_count=request.POST.get('branches_count') or 1,
-            students_count=request.POST.get('students_count') or 0,
-            staff_count=request.POST.get('staff_count') or 0,
-            annual_revenue=request.POST.get('annual_revenue') or 0,
-            years_operating=request.POST.get('years_operating') or 0,
-            headquarters=request.POST.get('headquarters', '').strip(),
+            seller=request.user.profile,
+            listing_type=request.POST.get('listing_type'),
+            title=request.POST.get('title'),
+            network_name=request.POST.get('network_name'),
+            segment=request.POST.get('segment'),
+            branch_count=int(request.POST.get('branch_count', 0)),
+            total_students=int(request.POST.get('total_students', 0)),
+            total_staff=int(request.POST.get('total_staff', 0)),
+            geography=request.POST.get('geography'),
+            asking_price_inr=request.POST.get('asking_price_inr'),
+            annual_revenue_inr=request.POST.get('annual_revenue_inr'),
+            founded_year=founded_year,
+            description=request.POST.get('description'),
+            highlights=request.POST.get('highlights', ''),
         )
+
+        campus_ids = request.POST.getlist('campuses_included')
+        if campus_ids:
+            listing.campuses_included.set(campus_ids)
         messages.success(request, 'Listing published successfully.')
         return redirect('listing_detail', pk=listing.pk)
 
@@ -91,25 +96,18 @@ def listing_create(request):
 @login_required
 def listing_detail(request, pk):
     listing = get_object_or_404(FranchiseListing, pk=pk)
-    profile = request.user.userprofile
-
-    # Increment view count
-    FranchiseListing.objects.filter(pk=pk).update(
-        views_count=models.F('views_count') + 1
-    )
+    profile = request.user.profile
 
     is_seller = listing.seller_id == profile.pk
-    user_campus = profile.campus
+    user_campuses = get_user_campuses(request.user)
     can_make_offer = (
         not is_seller
-        and user_campus is not None
-        and listing.status == 'ACTIVE'
+        and user_campuses.exists()
+        and listing.status == 'OPEN'
     )
 
     if profile.role == 'SUPERADMIN' or request.user.is_superuser:
-        can_make_offer = (not is_seller) and listing.status == 'ACTIVE'
-        if not user_campus:
-            user_campus = Campus.objects.first()
+        can_make_offer = (not is_seller) and listing.status == 'OPEN'
 
     my_offers = FranchiseOffer.objects.filter(
         listing=listing, buyer=profile
@@ -119,13 +117,13 @@ def listing_detail(request, pk):
     if is_seller:
         received_offers = FranchiseOffer.objects.filter(
             listing=listing
-        ).select_related('buyer__user', 'buyer_campus').order_by('-created_at')
+        ).select_related('buyer__user').order_by('-created_at')
 
     return render(request, 'exchange/listing_detail.html', {
         'listing': listing,
         'is_seller': is_seller,
         'can_make_offer': can_make_offer,
-        'user_campus': user_campus,
+        'user_campuses': user_campuses,
         'my_offers': my_offers,
         'received_offers': received_offers,
     })
@@ -136,8 +134,8 @@ def offer_create(request, pk):
     if request.method != 'POST':
         return redirect('listing_detail', pk=pk)
 
-    listing = get_object_or_404(FranchiseListing, pk=pk, status='ACTIVE')
-    profile = request.user.userprofile
+    listing = get_object_or_404(FranchiseListing, pk=pk, status='OPEN')
+    profile = request.user.profile
 
     if listing.seller_id == profile.pk:
         messages.error(request, 'You cannot offer on your own listing.')
@@ -150,15 +148,12 @@ def offer_create(request, pk):
         messages.error(request, 'You already have a pending offer on this listing.')
         return redirect('listing_detail', pk=pk)
 
-    user_campus = profile.campus
-    if (profile.role == 'SUPERADMIN' or request.user.is_superuser) and not user_campus:
-        user_campus = Campus.objects.first()
+
 
     FranchiseOffer.objects.create(
         listing=listing,
         buyer=profile,
-        buyer_campus=user_campus,
-        offer_amount=request.POST.get('offer_amount') or 0,
+        offer_amount_inr=request.POST.get('offer_amount') or 0,
         message=request.POST.get('message', '').strip(),
     )
     messages.success(request, 'Offer submitted successfully.')
@@ -169,7 +164,7 @@ def offer_create(request, pk):
 def listing_close(request, pk):
     if request.method != 'POST':
         return redirect('listing_detail', pk=pk)
-    profile = request.user.userprofile
+    profile = request.user.profile
     listing = get_object_or_404(
         FranchiseListing, pk=pk, seller=profile
     )
@@ -184,7 +179,7 @@ def listing_close(request, pk):
 
 @login_required
 def my_offers(request):
-    profile = request.user.userprofile
+    profile = request.user.profile
 
     if request.method == 'POST':
         offer_id = request.POST.get('withdraw')
@@ -205,11 +200,11 @@ def my_offers(request):
 
 @login_required
 def received_offers(request):
-    profile = request.user.userprofile
+    profile = request.user.profile
     offers = FranchiseOffer.objects.filter(
         listing__seller=profile
     ).select_related(
-        'listing', 'buyer__user', 'buyer_campus'
+        'listing', 'buyer__user'
     ).order_by('-created_at')
     return render(request, 'exchange/received_offers.html', {'offers': offers})
 
@@ -219,7 +214,7 @@ def offer_respond(request, pk):
     if request.method != 'POST':
         return redirect('received_offers')
 
-    profile = request.user.userprofile
+    profile = request.user.profile
     offer = get_object_or_404(
         FranchiseOffer, pk=pk, listing__seller=profile
     )

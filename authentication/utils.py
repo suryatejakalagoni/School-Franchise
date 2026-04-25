@@ -72,6 +72,26 @@ def get_scoped_staff(user):
     return Staff.objects.none()
 
 
+def get_scoped_broadcasts(user, include_system_wide=True):
+    """Return broadcasts visible to this user. System-wide = campus is None."""
+    try:
+        profile = user.profile
+    except UserProfile.DoesNotExist:
+        from .models import Broadcast
+        return Broadcast.objects.none()
+
+    from .models import Broadcast  # local import to avoid circular
+
+    if profile.role == ROLE_SUPERADMIN or user.is_superuser:
+        return Broadcast.objects.all()
+
+    campuses = get_user_campuses(user)
+    qs = Broadcast.objects.filter(campus__in=campuses)
+    if include_system_wide:
+        qs = qs | Broadcast.objects.filter(campus__isnull=True)
+    return qs.distinct()
+
+
 def require_roles(*roles):
     """Decorator factory: allow only users whose profile.role is in roles."""
     def decorator(view_func):

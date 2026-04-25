@@ -1,2 +1,2 @@
 from django.db import models
-# Models moved to authentication.models in Phase 2.
+from authentication.models import Student  # noqa: F401 - re-export
