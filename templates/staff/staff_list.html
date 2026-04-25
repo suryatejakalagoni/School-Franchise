@@ -21,7 +21,7 @@
       <tr>
         <th>Staff Member</th><th>Campus</th>
         <th>Subjects</th><th>Students</th>
-        <th>Status</th>
+        <th>Status</th><th>Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -55,6 +55,11 @@
           <span class="badge {% if s.is_active %}badge-green{% else %}badge-red{% endif %}">
             {% if s.is_active %}Active{% else %}Inactive{% endif %}
           </span>
+        </td>
+        <td>
+          <a href="{% url 'staff_detail' s.pk %}" class="btn-icon" title="View">
+            <i class="bi bi-eye"></i>
+          </a>
         </td>
       </tr>
       {% endfor %}
