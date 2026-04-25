@@ -40,7 +40,12 @@
       </div>
       <div class="edu-form-group">
         <label>Password</label>
-        <input type="text" name="password" placeholder="Temporary password" required>
+        <div class="password-wrapper">
+          <input type="password" name="password" id="id_password" placeholder="Temporary password" required>
+          <button type="button" class="password-toggle" data-target="id_password" aria-label="Show password">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
         <small style="color:var(--text-muted);font-size:11px;">
           Minimum 6 characters
         </small>
@@ -56,7 +61,7 @@
               display:flex;align-items:center;gap:10px;"
               id="role-student-card">
               <input type="radio" name="role" value="STUDENT"
-                onchange="highlightRole()"
+                onchange="highlightRole()" checked required
                 style="width:auto;background:transparent;border:none;">
               <div>
                 <div style="font-weight:600;color:#fff;font-size:13px;">
@@ -76,7 +81,7 @@
               display:flex;align-items:center;gap:10px;"
               id="role-staff-card">
               <input type="radio" name="role" value="STAFF"
-                onchange="highlightRole()"
+                onchange="highlightRole()" required
                 style="width:auto;background:transparent;border:none;">
               <div>
                 <div style="font-weight:600;color:#fff;font-size:13px;">
@@ -93,8 +98,8 @@
       </div>
 
       <div class="edu-form-group">
-        <label>Campus</label>
-        <select name="campus">
+        <label>Campus <span style="color:var(--ink-coral);">*</span></label>
+        <select name="campus" required>
           <option value="">— Select Campus —</option>
           {% for campus in campuses %}
           <option value="{{ campus.pk }}">
@@ -102,6 +107,36 @@
           </option>
           {% endfor %}
         </select>
+      </div>
+
+      <!-- Student-specific fields -->
+      <div id="student-fields" style="display:none;">
+        <div class="edu-form-row">
+          <div class="edu-form-group">
+            <label>Grade Level <span style="color:var(--ink-coral);">*</span></label>
+            <input type="number" name="grade_level" min="1" max="12"
+              placeholder="e.g. 6">
+          </div>
+          <div class="edu-form-group">
+            <label>Section</label>
+            <input type="text" name="section" placeholder="A" maxlength="5" value="A">
+          </div>
+        </div>
+        <div class="edu-form-group">
+          <label>Roll Number <span style="color:var(--ink-coral);">*</span></label>
+          <input type="text" name="roll_number" placeholder="e.g. 2024-001" maxlength="20">
+          <small style="color:var(--text-muted);font-size:11px;">
+            Must be unique within the campus
+          </small>
+        </div>
+      </div>
+
+      <!-- Staff-specific fields -->
+      <div id="staff-fields" style="display:none;">
+        <div class="edu-form-group">
+          <label>Designation <span style="color:var(--ink-coral);">*</span></label>
+          <input type="text" name="designation" placeholder="e.g. Math Teacher" maxlength="80">
+        </div>
       </div>
 
       <button type="submit" class="btn-primary"
@@ -117,11 +152,25 @@
 {% block extra_js %}
 <script>
 function highlightRole() {
-  const s = document.getElementById('role-student-card');
-  const t = document.getElementById('role-staff-card');
-  const sv = document.querySelector('input[value="STUDENT"]').checked;
-  s.style.borderColor = sv ? 'var(--accent)' : 'var(--border)';
-  t.style.borderColor = !sv ? 'var(--accent)' : 'var(--border)';
+  const sv_el = document.querySelector('input[value="STUDENT"]');
+  const sv = sv_el ? sv_el.checked : false;
+  document.getElementById('role-student-card').style.borderColor =
+    sv ? 'var(--accent)' : 'var(--border)';
+  document.getElementById('role-staff-card').style.borderColor =
+    !sv ? 'var(--accent)' : 'var(--border)';
+
+  const studentFields = document.getElementById('student-fields');
+  const staffFields   = document.getElementById('staff-fields');
+  studentFields.style.display = sv ? 'block' : 'none';
+  staffFields.style.display   = !sv ? 'block' : 'none';
+
+  studentFields.querySelectorAll('input').forEach(el => {
+    el.required = sv && el.name !== 'section';
+  });
+  staffFields.querySelectorAll('input').forEach(el => {
+    el.required = !sv;
+  });
 }
+document.addEventListener('DOMContentLoaded', highlightRole);
 </script>
 {% endblock %}

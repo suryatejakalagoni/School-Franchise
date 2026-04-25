@@ -201,7 +201,11 @@ class Payment(models.Model):
 
 class Broadcast(models.Model):
     campus = models.ForeignKey(
-        Campus, on_delete=models.CASCADE, related_name='broadcasts'
+        Campus,
+        on_delete=models.CASCADE,
+        related_name='broadcasts',
+        null=True,
+        blank=True,
     )
     author = models.ForeignKey(
         UserProfile, on_delete=models.CASCADE, related_name='broadcasts'

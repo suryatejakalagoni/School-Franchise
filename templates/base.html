@@ -1043,6 +1043,25 @@
     }
 
     /* Page load: instant render. No fade-ins. This is intentional. */
+
+    .password-wrapper { position: relative; }
+    .password-wrapper input { padding-right: 2.5rem; width: 100%; }
+    .password-toggle {
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .password-toggle:hover { color: var(--accent); }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
@@ -1218,6 +1237,8 @@
       </div>
     </header>
 
+    {% endif %}
+
     {% if messages %}
     <div class="edu-messages" id="edu-messages">
       {% for message in messages %}
@@ -1229,7 +1250,6 @@
       </div>
       {% endfor %}
     </div>
-    {% endif %}
     {% endif %}
 
     <div class="edu-content">
@@ -1251,6 +1271,18 @@
       const msgs = document.getElementById('edu-messages');
       if (msgs) { msgs.style.opacity = '0'; setTimeout(() => msgs.remove(), 500); }
     }, 4000);
+  </script>
+  <script>
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('.password-toggle');
+      if (!btn) return;
+      const input = document.getElementById(btn.dataset.target);
+      if (!input) return;
+      const isPwd = input.type === 'password';
+      input.type = isPwd ? 'text' : 'password';
+      btn.querySelector('i').className = isPwd ? 'bi bi-eye-slash' : 'bi bi-eye';
+      btn.setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
+    });
   </script>
   {% block extra_js %}{% endblock %}
 </body>

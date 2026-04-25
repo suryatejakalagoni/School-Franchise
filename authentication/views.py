@@ -205,14 +205,24 @@ def broadcast_alerts(request):
         message_body = request.POST.get('message', '').strip()
         if title and message_body:
             campus_for_broadcast = None
-            if role == 'OWNER':
-                campus_id = request.POST.get('campus_id')
+            scope = request.POST.get('scope', 'specific')
+
+            if role == 'STAFF':
+                try:
+                    campus_for_broadcast = request.user.staff_record.campus
+                except Exception:
+                    campus_for_broadcast = None
+            elif scope == 'all' and (role == 'SUPERADMIN' or request.user.is_superuser):
+                campus_for_broadcast = None  # system-wide broadcast
+            else:
+                campus_id = request.POST.get('campus')
                 if campus_id:
                     campus_for_broadcast = get_user_campuses(request.user).filter(
                         pk=campus_id
                     ).first()
-            elif role == 'STAFF':
-                campus_for_broadcast = profile.campus
+                if campus_for_broadcast is None:
+                    messages.error(request, 'Please select a target campus or choose "All Campuses".')
+                    return redirect('broadcast')
             Broadcast.objects.create(
                 title=title,
                 audience=request.POST.get('target', 'All'),
@@ -259,6 +269,7 @@ def admin_create_user(request):
         campuses = Campus.objects.filter(owner=profile)
 
     if request.method == 'POST':
+        from .models import Student, Staff
         username = request.POST.get('username', '').strip()
         first_name = request.POST.get('first_name', '').strip()
         last_name = request.POST.get('last_name', '').strip()
@@ -282,6 +293,34 @@ def admin_create_user(request):
             campus = campuses.filter(pk=campus_id).first()
             if campus is None:
                 errors.append('Invalid campus.')
+        else:
+            errors.append('Campus is required.')
+
+        grade_level = None
+        roll_number = ''
+        designation = ''
+        section = request.POST.get('section', 'A').strip() or 'A'
+
+        if role == 'STUDENT':
+            grade_level_raw = request.POST.get('grade_level', '').strip()
+            roll_number = request.POST.get('roll_number', '').strip()
+            if not grade_level_raw:
+                errors.append('Grade level is required for students.')
+            else:
+                try:
+                    grade_level = int(grade_level_raw)
+                    if not (1 <= grade_level <= 12):
+                        errors.append('Grade level must be between 1 and 12.')
+                except ValueError:
+                    errors.append('Grade level must be a number.')
+            if not roll_number:
+                errors.append('Roll number is required for students.')
+            elif campus and Student.objects.filter(campus=campus, roll_number=roll_number).exists():
+                errors.append('This roll number is already used in that campus.')
+        elif role == 'STAFF':
+            designation = request.POST.get('designation', '').strip()
+            if not designation:
+                errors.append('Designation is required for staff.')
 
         if errors:
             for e in errors:
@@ -290,21 +329,36 @@ def admin_create_user(request):
                 'campuses': campuses,
             })
 
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=password,
-            first_name=first_name,
-            last_name=last_name,
-        )
-        up, _ = UserProfile.objects.get_or_create(user=user)
-        up.role = role
-        up.campus = campus
-        up.save()  # signal creates Student or Staff record
+        with transaction.atomic():
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=password,
+                first_name=first_name,
+                last_name=last_name,
+            )
+            up, _ = UserProfile.objects.get_or_create(user=user)
+            up.role = role
+            up.save()
+
+            if role == 'STUDENT':
+                Student.objects.create(
+                    user=user,
+                    campus=campus,
+                    grade_level=grade_level,
+                    section=section,
+                    roll_number=roll_number,
+                )
+            elif role == 'STAFF':
+                Staff.objects.create(
+                    user=user,
+                    campus=campus,
+                    designation=designation,
+                )
 
         messages.success(
             request,
-            f'User @{username} created. Password: {password}'
+            f'User @{username} ({role}) created successfully.'
         )
         return redirect('admin_create_user')
 

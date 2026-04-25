@@ -39,10 +39,14 @@
             placeholder="Enter your username" required autofocus>
         </div>
         <div class="edu-form-group">
-          <label>Password</label>
-          <input type="password" name="password" 
-            placeholder="Enter your password" required>
+        <label>Password</label>
+        <div class="password-wrapper">
+          <input type="password" name="password" id="id_password" placeholder="••••••••" required>
+          <button type="button" class="password-toggle" data-target="id_password" aria-label="Show password">
+            <i class="bi bi-eye"></i>
+          </button>
         </div>
+      </div>
         <button type="submit" class="btn-primary" 
           style="width:100%;justify-content:center;
           padding:13px;font-size:14px;margin-top:8px;">
