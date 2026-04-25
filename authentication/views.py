@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from django.db import transaction
 
 from .models import Broadcast, Campus, UserProfile
+from .forms import CampusCreateForm, CampusEditForm
 from .utils import (
     get_user_campuses,
     get_scoped_broadcasts,
@@ -327,6 +328,79 @@ def campus_list(request):
     ).select_related('owner__user').order_by('name')
     return render(request, 'authentication/campus_list.html', {
         'campuses': campuses,
+    })
+
+
+@login_required
+@require_roles('OWNER', 'SUPERADMIN')
+def campus_create(request):
+    if request.method == 'POST':
+        form = CampusCreateForm(request.POST, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Campus created successfully.')
+            return redirect('campus_list')
+    else:
+        form = CampusCreateForm(user=request.user)
+    return render(request, 'authentication/campus_create.html', {'form': form})
+
+
+@login_required
+@require_roles('OWNER', 'SUPERADMIN')
+def campus_detail(request, pk):
+    scoped_pks = get_user_campuses(request.user).values_list('pk', flat=True)
+    campus = get_object_or_404(Campus, pk=pk, pk__in=scoped_pks)
+    return render(request, 'authentication/campus_detail.html', {
+        'campus': campus,
+        'student_count': campus.students.count(),
+        'staff_count': campus.staff.count(),
+        'fee_type_count': campus.fee_types.count(),
+        'broadcast_count': campus.broadcasts.count(),
+    })
+
+
+@login_required
+@require_roles('OWNER', 'SUPERADMIN')
+def campus_edit(request, pk):
+    scoped_pks = get_user_campuses(request.user).values_list('pk', flat=True)
+    campus = get_object_or_404(Campus, pk=pk, pk__in=scoped_pks)
+    if request.method == 'POST':
+        form = CampusEditForm(request.POST, instance=campus, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Campus updated successfully.')
+            return redirect('campus_detail', pk=campus.pk)
+    else:
+        form = CampusEditForm(instance=campus, user=request.user)
+    return render(request, 'authentication/campus_edit.html', {
+        'form': form,
+        'campus': campus,
+    })
+
+
+@login_required
+@require_roles('OWNER', 'SUPERADMIN')
+def campus_delete(request, pk):
+    scoped_pks = get_user_campuses(request.user).values_list('pk', flat=True)
+    campus = get_object_or_404(Campus, pk=pk, pk__in=scoped_pks)
+
+    if request.method == 'POST':
+        campus.delete()
+        messages.success(request, f'Campus "{campus.name}" deleted.')
+        return redirect('campus_list')
+
+    return render(request, 'authentication/campus_confirm_delete.html', {
+        'campus': campus,
+        'student_count':          campus.students.count(),
+        'staff_count':            campus.staff.count(),
+        'attendance_count':       campus.attendance_records.count(),
+        'grade_count':            campus.grades.count(),
+        'fee_type_count':         campus.fee_types.count(),
+        'payment_count':          campus.payments.count(),
+        'broadcast_count':        campus.broadcasts.count(),
+        'behaviorpoint_count':    campus.behaviorpoint.count(),
+        'resource_count':         campus.resourcelibraryitem.count(),
+        'lessonplan_count':       campus.lessonplan.count(),
     })
 
 

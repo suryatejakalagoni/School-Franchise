@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ campus.name }}{% endblock %}
+{% block breadcrumb %}Delete Campus{% endblock %}
+
+{% block content %}
+<a href="{% url 'campus_detail' campus.pk %}" class="edu-back">
+  <i class="bi bi-arrow-left"></i> Back to {{ campus.name }}
+</a>
+
+<div class="edu-page-header">
+  <div class="edu-page-header__sub" style="color: var(--ink-coral-deep);">Destructive Action</div>
+  <h1>Delete Campus</h1>
+</div>
+
+<div class="edu-card" style="max-width: 640px;">
+
+  <div style="padding: var(--space-4); border: 2px solid var(--ink-coral-deep);
+    background: var(--paper-deep); margin-bottom: var(--space-6);">
+    <p style="font-family: var(--font-ui); font-weight: 600; font-size: 0.875rem;
+      color: var(--ink-coral-deep); margin-bottom: var(--space-2);">
+      <i class="bi bi-exclamation-triangle"></i>
+      You are about to permanently delete <strong>{{ campus.name }}</strong> ({{ campus.code }}).
+    </p>
+    <p style="font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-soft);">
+      This action cannot be undone.
+    </p>
+  </div>
+
+  {% with cascade_total=student_count|add:staff_count|add:attendance_count|add:grade_count|add:fee_type_count|add:payment_count|add:broadcast_count %}
+  <div style="margin-bottom: var(--space-6);">
+    <p style="font-family: var(--font-ui); font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft);
+      margin-bottom: var(--space-4);">
+      Records that will be permanently deleted
+    </p>
+    <table style="width: 100%; border-collapse: collapse;">
+      {% if student_count %}
+      <tr>
+        <td class="impact-label"><i class="bi bi-mortarboard"></i> Students</td>
+        <td class="impact-count impact-danger">{{ student_count }}</td>
+      </tr>
+      {% endif %}
+      {% if staff_count %}
+      <tr>
+        <td class="impact-label"><i class="bi bi-person-badge"></i> Staff</td>
+        <td class="impact-count impact-danger">{{ staff_count }}</td>
+      </tr>
+      {% endif %}
+      {% if attendance_count %}
+      <tr>
+        <td class="impact-label"><i class="bi bi-check2-circle"></i> Attendance records</td>
+        <td class="impact-count impact-danger">{{ attendance_count }}</td>
+      </tr>
+      {% endif %}
+      {% if grade_count %}
+      <tr>
+        <td class="impact-label"><i class="bi bi-bar-chart"></i> Grade records</td>
+        <td class="impact-count impact-danger">{{ grade_count }}</td>
+      </tr>
+      {% endif %}
+      {% if fee_type_count %}
+      <tr>
+        <td class="impact-label"><i class="bi bi-wallet2"></i> Fee types</td>
+        <td class="impact-count impact-danger">{{ fee_type_count }}</td>
+      </tr>
+      {% endif %}
+      {% if payment_count %}
+      <tr>
+        <td class="impact-label"><i class="bi bi-receipt"></i> Payment records</td>
+        <td class="impact-count impact-danger">{{ payment_count }}</td>
+      </tr>
+      {% endif %}
+      {% if broadcast_count %}
+      <tr>
+        <td class="impact-label"><i class="bi bi-megaphone"></i> Broadcasts</td>
+        <td class="impact-count impact-danger">{{ broadcast_count }}</td>
+      </tr>
+      {% endif %}
+      {% if not student_count and not staff_count and not attendance_count and not grade_count and not fee_type_count and not payment_count and not broadcast_count %}
+      <tr>
+        <td colspan="2" style="font-family: var(--font-mono); font-size: 0.8125rem;
+          color: var(--ink-soft); padding: var(--space-3) 0;">
+          No records to delete — campus is empty.
+        </td>
+      </tr>
+      {% endif %}
+    </table>
+  </div>
+  {% endwith %}
+
+  {% if behaviorpoint_count or resource_count or lessonplan_count %}
+  <div style="margin-bottom: var(--space-6);">
+    <p style="font-family: var(--font-ui); font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft);
+      margin-bottom: var(--space-4);">
+      Records that will lose campus assignment (not deleted)
+    </p>
+    <table style="width: 100%; border-collapse: collapse;">
+      {% if behaviorpoint_count %}
+      <tr>
+        <td class="impact-label"><i class="bi bi-star"></i> Behavior points</td>
+        <td class="impact-count impact-warn">{{ behaviorpoint_count }}</td>
+      </tr>
+      {% endif %}
+      {% if resource_count %}
+      <tr>
+        <td class="impact-label"><i class="bi bi-book"></i> Library resources</td>
+        <td class="impact-count impact-warn">{{ resource_count }}</td>
+      </tr>
+      {% endif %}
+      {% if lessonplan_count %}
+      <tr>
+        <td class="impact-label"><i class="bi bi-journal-text"></i> Lesson plans</td>
+        <td class="impact-count impact-warn">{{ lessonplan_count }}</td>
+      </tr>
+      {% endif %}
+    </table>
+  </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div style="display: flex; gap: var(--space-4); align-items: center;">
+      <button type="submit" class="btn-danger">
+        <i class="bi bi-trash"></i> Yes, Delete Campus
+      </button>
+      <a href="{% url 'campus_detail' campus.pk %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<style>
+  .impact-label {
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+    padding: var(--space-2) var(--space-4) var(--space-2) 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .impact-count {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: right;
+    padding: var(--space-2) 0;
+  }
+  .impact-danger { color: var(--ink-coral-deep); }
+  .impact-warn   { color: var(--warn); }
+</style>
+{% endblock %}

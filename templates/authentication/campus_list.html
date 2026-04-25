@@ -3,9 +3,16 @@
 {% block breadcrumb %}Campuses{% endblock %}
 
 {% block content %}
-<div class="edu-page-header">
-  <div class="edu-page-header__sub">Operations</div>
-  <h1>Campuses</h1>
+<div class="edu-page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+  <div>
+    <div class="edu-page-header__sub">Operations</div>
+    <h1>Campuses</h1>
+  </div>
+  {% if request.user.profile.role == 'SUPERADMIN' or request.user.profile.role == 'OWNER' or request.user.is_superuser %}
+  <a href="{% url 'campus_create' %}" class="btn-primary">
+    <i class="bi bi-plus-lg"></i> New Campus
+  </a>
+  {% endif %}
 </div>
 
 <div class="edu-card">
@@ -25,7 +32,12 @@
     <tbody>
       {% for campus in campuses %}
       <tr>
-        <td style="font-weight: 600; color: var(--ink);">{{ campus.name }}</td>
+        <td style="font-weight: 600;">
+          <a href="{% url 'campus_detail' campus.pk %}"
+            style="color: var(--ink); text-decoration: none;"
+            onmouseover="this.style.color='var(--ink-coral)'"
+            onmouseout="this.style.color='var(--ink)'">{{ campus.name }}</a>
+        </td>
         <td><span class="badge badge-gold">{{ campus.code }}</span></td>
         <td style="color: var(--ink-soft);">
           {{ campus.owner.user.get_full_name|default:campus.owner.user.username }}

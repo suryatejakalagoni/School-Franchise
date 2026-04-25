@@ -113,6 +113,7 @@ def teacher_dashboard(request):
         staff = None
     return render(request, 'staff/dashboard.html', {
         'staff': staff,
+        'assigned_count': staff.assigned_students.count() if staff else 0,
     })
 
 

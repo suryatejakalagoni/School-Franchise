@@ -30,5 +30,9 @@ urlpatterns = [
     path('admin/create-user/', views.admin_create_user, name='admin_create_user'),
 
     # Campuses
+    path('campuses/new/', views.campus_create, name='campus_create'),
     path('campuses/', views.campus_list, name='campus_list'),
+    path('campuses/<int:pk>/', views.campus_detail, name='campus_detail'),
+    path('campuses/<int:pk>/edit/', views.campus_edit, name='campus_edit'),
+    path('campuses/<int:pk>/delete/', views.campus_delete, name='campus_delete'),
 ]

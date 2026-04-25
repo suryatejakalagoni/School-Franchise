@@ -41,6 +41,12 @@ class Campus(models.Model):
         on_delete=models.CASCADE,
         related_name='owned_campuses',
     )
+    previous_owner = models.ForeignKey(
+        UserProfile,
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='previously_owned_campuses',
+    )
     address = models.TextField(blank=True)
     phone = models.CharField(max_length=15, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
