@@ -398,9 +398,9 @@ def campus_delete(request, pk):
         'fee_type_count':         campus.fee_types.count(),
         'payment_count':          campus.payments.count(),
         'broadcast_count':        campus.broadcasts.count(),
-        'behaviorpoint_count':    campus.behaviorpoint.count(),
-        'resource_count':         campus.resourcelibraryitem.count(),
-        'lessonplan_count':       campus.lessonplan.count(),
+        'behaviorpoint_count':    campus.behaviorpoint_set.count(),
+        'resource_count':         campus.resourcelibraryitem_set.count(),
+        'lessonplan_count':       campus.lessonplan_set.count(),
     })
 
 
