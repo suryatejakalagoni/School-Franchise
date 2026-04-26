@@ -45,4 +45,8 @@ db_fresh.sqlite3
 
 # Stale project artifacts (deleted from disk but in case regenerated)
 EduCore_Documentation.docx
-audit_report.md
+audit_report.md 
+# Local artifacts 
+*.png 
+diff_*.txt 
+Screenshot*.png 
