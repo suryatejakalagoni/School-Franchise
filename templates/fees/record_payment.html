@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Record Payment{% endblock %}
+{% block breadcrumb %}Record Payment{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Finance</div>
+  <h1>Record Payment</h1>
+</div>
+
+{% if messages %}
+<div style="margin-bottom: var(--space-4);">
+  {% for message in messages %}
+  <div class="edu-message {{ message.tags }}">
+    {% if message.tags == 'success' %}<i class="bi bi-check-circle"></i>
+    {% elif message.tags == 'error' %}<i class="bi bi-x-circle"></i>
+    {% else %}<i class="bi bi-info-circle"></i>{% endif %}
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div style="max-width: 640px;">
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-receipt" style="color: var(--accent);"></i>
+      New Payment Entry
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="edu-form-group">
+        <label>Student</label>
+        <select name="student_id" required>
+          <option value="">— Select Student —</option>
+          {% regroup students by campus as campus_groups %}
+          {% for group in campus_groups %}
+          <optgroup label="{{ group.grouper.name }}">
+            {% for s in group.list %}
+            <option value="{{ s.pk }}"
+              {% if post.student_id == s.pk|stringformat:"s" %}selected{% endif %}>
+              {{ s.user.get_full_name|default:s.user.username }} ({{ s.roll_number }})
+            </option>
+            {% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="edu-form-group">
+        <label>Fee Type</label>
+        <select name="fee_type_id" required>
+          <option value="">— Select Fee Type —</option>
+          {% for ft in fee_types %}
+          <option value="{{ ft.pk }}"
+            {% if post.fee_type_id == ft.pk|stringformat:"s" %}selected{% endif %}>
+            {{ ft.name }} &mdash; {{ ft.campus.code }} (&#8377;{{ ft.amount }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Amount Paid (&#8377;)</label>
+          <input type="number" name="amount_paid" step="0.01" min="0.01"
+            value="{{ post.amount_paid|default:'' }}"
+            placeholder="0.00" required>
+        </div>
+        <div class="edu-form-group">
+          <label>Paid On</label>
+          <input type="date" name="paid_on"
+            value="{{ post.paid_on|default:'' }}">
+        </div>
+      </div>
+
+      <div class="edu-form-group">
+        <label>Status</label>
+        <select name="status" required>
+          <option value="">— Select Status —</option>
+          <option value="PAID"
+            {% if post.status == 'PAID' %}selected{% endif %}>Paid</option>
+          <option value="PENDING"
+            {% if post.status == 'PENDING' %}selected{% endif %}>Pending</option>
+          <option value="PARTIAL"
+            {% if post.status == 'PARTIAL' %}selected{% endif %}>Partial</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-primary"
+        style="width: 100%; justify-content: center; padding: 13px; font-size: 14px;">
+        <i class="bi bi-receipt"></i> Record Payment
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

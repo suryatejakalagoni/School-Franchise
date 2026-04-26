@@ -1146,10 +1146,17 @@
           </a>
         </div>
         <div class="edu-nav__item">
-          <a href="{% url 'fee_dashboard' %}" class="edu-nav__link {% if 'fees' in request.path %}is-active{% endif %}">
+          <a href="{% url 'fee_dashboard' %}" class="edu-nav__link {% if 'fee-collection' in request.path %}is-active{% endif %}">
             <i class="bi bi-wallet2"></i> Fee Collection
           </a>
         </div>
+        {% if role == 'SUPERADMIN' or role == 'OWNER' or request.user.is_superuser %}
+        <div class="edu-nav__item">
+          <a href="{% url 'record_payment' %}" class="edu-nav__link {% if 'fees/record' in request.path %}is-active{% endif %}">
+            <i class="bi bi-plus-circle"></i> Record Payment
+          </a>
+        </div>
+        {% endif %}
       </div>
 
       <div class="edu-nav__section">
