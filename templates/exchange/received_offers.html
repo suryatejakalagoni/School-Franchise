@@ -20,7 +20,7 @@
           font-size:16px;font-weight:600;color:#fff;">
           {{ group.grouper.title }}
         </div>
-        <span class="badge {% if group.grouper.status == 'ACTIVE' %}badge-green{% else %}badge-muted{% endif %}"
+        <span class="badge {% if group.grouper.status == 'OPEN' %}badge-green{% else %}badge-muted{% endif %}"
           style="margin-top:4px;">
           {{ group.grouper.status }}
         </span>
@@ -52,7 +52,7 @@
         <div style="text-align:right;">
           <div style="font-size:20px;font-weight:700;
             color:var(--accent);">
-            ₹{{ o.offer_amount|floatformat:0 }}
+            ₹{{ o.offer_amount_inr|floatformat:0 }}
           </div>
           <div style="font-size:11px;color:var(--text-muted);">
             {{ o.created_at|date:"d M Y" }}

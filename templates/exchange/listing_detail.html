@@ -17,7 +17,7 @@
           {% if listing.listing_type == 'FOR_SALE' %}
             For Sale{% else %}Seeking Acquisition{% endif %}
         </span>
-        <span class="badge {% if listing.status == 'ACTIVE' %}badge-green{% else %}badge-muted{% endif %}">
+        <span class="badge {% if listing.status == 'OPEN' %}badge-green{% else %}badge-muted{% endif %}">
           {{ listing.status }}
         </span>
       </div>
@@ -110,7 +110,7 @@
               </div>
             </td>
             <td style="color:var(--accent);font-weight:700;">
-              ₹{{ offer.offer_amount|floatformat:0 }}
+              ₹{{ offer.offer_amount_inr|floatformat:0 }}
             </td>
             <td style="font-size:12px;color:var(--text-muted);
               max-width:150px;">
@@ -162,7 +162,7 @@
         <p style="color:var(--text-muted);font-size:13px;">
           This is your listing.
         </p>
-        {% if listing.status == 'ACTIVE' %}
+        {% if listing.status == 'OPEN' %}
         <form method="post" action="{% url 'listing_close' listing.pk %}"
           style="margin-top:12px;">
           {% csrf_token %}
@@ -212,7 +212,7 @@
           border-bottom:1px solid var(--border);">
           <div style="display:flex;justify-content:space-between;">
             <span style="color:var(--accent);font-weight:700;">
-              ₹{{ o.offer_amount|floatformat:0 }}
+              ₹{{ o.offer_amount_inr|floatformat:0 }}
             </span>
             <span class="badge
               {% if o.status == 'PENDING' %}badge-yellow

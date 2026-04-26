@@ -17,48 +17,7 @@
     <form method="post">
       {% csrf_token %}
 
-      <div class="edu-form-group">
-        <label>Listing Type</label>
-        <div style="display:flex;gap:12px;margin-top:4px;">
-          <label style="flex:1;cursor:pointer;
-            text-transform:none;letter-spacing:0;">
-            <div style="border:1px solid var(--border);border-radius:10px;
-              padding:16px;display:flex;align-items:center;gap:12px;"
-              id="type-sale-card">
-              <input type="radio" name="listing_type" value="FOR_SALE"
-                onchange="highlightType()"
-                style="width:auto;background:transparent;border:none;">
-              <div>
-                <div style="font-weight:600;color:#fff;font-size:14px;">
-                  📢 List for Sale
-                </div>
-                <div style="font-size:11px;color:var(--text-muted);">
-                  Sell your school network
-                </div>
-              </div>
-            </div>
-          </label>
-          <label style="flex:1;cursor:pointer;
-            text-transform:none;letter-spacing:0;">
-            <div style="border:1px solid var(--border);border-radius:10px;
-              padding:16px;display:flex;align-items:center;gap:12px;"
-              id="type-seek-card">
-              <input type="radio" name="listing_type"
-                value="SEEKING_ACQUISITION"
-                onchange="highlightType()"
-                style="width:auto;background:transparent;border:none;">
-              <div>
-                <div style="font-weight:600;color:#fff;font-size:14px;">
-                  🔍 Seeking to Acquire
-                </div>
-                <div style="font-size:11px;color:var(--text-muted);">
-                  Looking to buy a network
-                </div>
-              </div>
-            </div>
-          </label>
-        </div>
-      </div>
+      <input type="hidden" name="listing_type" value="FOR_SALE">
 
       <div class="edu-form-group">
         <label>Title</label>
@@ -162,18 +121,4 @@
     </form>
   </div>
 </div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-function highlightType() {
-  const s = document.getElementById('type-sale-card');
-  const k = document.getElementById('type-seek-card');
-  const sv = document.querySelector(
-    'input[value="FOR_SALE"]'
-  ).checked;
-  s.style.borderColor = sv ? 'var(--accent)' : 'var(--border)';
-  k.style.borderColor = !sv ? 'var(--accent)' : 'var(--border)';
-}
-</script>
 {% endblock %}
