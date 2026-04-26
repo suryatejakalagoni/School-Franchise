@@ -1162,12 +1162,6 @@
       <div class="edu-nav__section">
         <p class="edu-nav__label">Administration</p>
         <div class="edu-nav__item">
-          <a href="{% url 'manage_users' %}"
-            class="edu-nav__link {% if 'user-management' in request.path %}is-active{% endif %}">
-            <i class="bi bi-person-gear"></i> User Management
-          </a>
-        </div>
-        <div class="edu-nav__item">
           <a href="{% url 'admin_create_user' %}"
             class="edu-nav__link {% if 'create-user' in request.path %}is-active{% endif %}">
             <i class="bi bi-person-plus"></i> Create User
