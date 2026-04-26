@@ -67,7 +67,7 @@ def listing_create(request):
 
         listing = FranchiseListing.objects.create(
             seller=request.user.profile,
-            listing_type=request.POST.get('listing_type'),
+            listing_type='FOR_SALE',
             title=request.POST.get('title'),
             network_name=request.POST.get('network_name'),
             segment=request.POST.get('segment'),
@@ -226,10 +226,11 @@ def offer_respond(request, pk):
         offer.save()
         offer.listing.status = 'CLOSED'
         offer.listing.save()
+        offer.listing.campuses_included.all().update(owner=offer.buyer)
         FranchiseOffer.objects.filter(
             listing=offer.listing, status='PENDING'
         ).exclude(pk=offer.pk).update(status='REJECTED')
-        messages.success(request, 'Offer accepted. Listing closed.')
+        messages.success(request, 'Offer accepted. Campus ownership transferred.')
     elif action == 'reject':
         offer.status = 'REJECTED'
         offer.responded_at = timezone.now()

@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.db.models import Q
 
 from .models import Broadcast, Campus, UserProfile
 from .forms import CampusCreateForm, CampusEditForm
@@ -380,8 +381,20 @@ def campus_list(request):
         student_count=Count('students', distinct=True),
         staff_count=Count('staff', distinct=True),
     ).select_related('owner__user').order_by('name')
+
+    q = request.GET.get('q', '').strip()
+    if q:
+        campuses = campuses.filter(
+            Q(name__icontains=q) |
+            Q(address__icontains=q) |
+            Q(owner__user__first_name__icontains=q) |
+            Q(owner__user__last_name__icontains=q) |
+            Q(owner__user__email__icontains=q)
+        )
+
     return render(request, 'authentication/campus_list.html', {
         'campuses': campuses,
+        'q': q,
     })
 
 
@@ -463,23 +476,32 @@ def manage_users(request):
     campuses = get_user_campuses(request.user)
     selected_campus_id = request.GET.get('campus_id')
 
-    staff_users = User.objects.filter(
-        profile__role='STAFF',
-        staff_record__campus__in=campuses,
-    ).select_related('profile', 'staff_record__campus')
+    # Three manageable roles. SUPERADMIN never appears here.
+    profiles = UserProfile.objects.filter(
+        role__in=['OWNER', 'STAFF', 'STUDENT']
+    ).select_related('user').prefetch_related(
+        'user__staff_record__campus',
+        'user__student_record__campus',
+        'owned_campuses',
+    ).distinct()
 
-    student_users = User.objects.filter(
-        profile__role='STUDENT',
-        student_record__campus__in=campuses,
-    ).select_related('profile', 'student_record__campus')
+    # Scope to caller's campuses: staff in caller's campuses,
+    # students in caller's campuses, or owners of caller's campuses.
+    profiles = profiles.filter(
+        Q(user__staff_record__campus__in=campuses) |
+        Q(user__student_record__campus__in=campuses) |
+        Q(owned_campuses__in=campuses)
+    ).distinct()
 
     if selected_campus_id:
-        staff_users = staff_users.filter(staff_record__campus_id=selected_campus_id)
-        student_users = student_users.filter(student_record__campus_id=selected_campus_id)
+        profiles = profiles.filter(
+            Q(user__staff_record__campus_id=selected_campus_id) |
+            Q(user__student_record__campus_id=selected_campus_id) |
+            Q(owned_campuses__id=selected_campus_id)
+        ).distinct()
 
     return render(request, 'authentication/manage_users.html', {
-        'staff_list': staff_users,
-        'student_list': student_users,
+        'users': profiles,
         'campuses': campuses,
         'selected_campus_id': selected_campus_id,
     })

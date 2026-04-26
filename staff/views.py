@@ -5,6 +5,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
 
+from django.contrib.auth.models import User
+from django.db import transaction, IntegrityError
+
 from .models import Staff
 from authentication.models import Broadcast, Grade, Attendance, Student
 from authentication.utils import (
@@ -26,10 +29,27 @@ def _teacher_from_user(user):
 @login_required
 @require_roles('OWNER', 'SUPERADMIN')
 def staff_list(request):
-    staff = get_scoped_staff(request.user).select_related('campus', 'user')
+    campuses = get_user_campuses(request.user)
+    staff = Staff.objects.filter(
+        campus__in=campuses
+    ).select_related('user', 'campus')
+
+    q = request.GET.get('q', '').strip()
+    if q:
+        staff = staff.filter(
+            Q(user__first_name__icontains=q) |
+            Q(user__last_name__icontains=q) |
+            Q(user__username__icontains=q) |
+            Q(user__email__icontains=q) |
+            Q(designation__icontains=q) |
+            Q(subjects__icontains=q) |
+            Q(campus__name__icontains=q)
+        )
+
     return render(request, 'staff/staff_list.html', {
         'staff': staff,
-        'campuses': get_user_campuses(request.user),
+        'campuses': campuses,
+        'q': q,
     })
 
 
@@ -55,20 +75,45 @@ def staff_detail(request, pk):
 def staff_create(request):
     campuses = get_user_campuses(request.user)
     if request.method == 'POST':
-        campus_id = request.POST.get('campus')
-        campus = get_object_or_404(campuses, pk=campus_id)
-        Staff.objects.create(
-            campus=campus,
-            first_name=request.POST.get('first_name', '').strip(),
-            last_name=request.POST.get('last_name', '').strip(),
-            email=request.POST.get('email', '').strip(),
-            phone=request.POST.get('phone', '').strip(),
-            subjects=request.POST.get('subjects', '').strip(),
-            qualification=request.POST.get('qualification', '').strip(),
-            joined_date=request.POST.get('joined_date') or None,
-        )
-        messages.success(request, 'Staff member added.')
-        return redirect('staff_list')
+        campus_id  = request.POST.get('campus')
+        campus     = get_object_or_404(campuses, pk=campus_id)
+        first_name = request.POST.get('first_name', '').strip()
+        last_name  = request.POST.get('last_name', '').strip()
+        email      = request.POST.get('email', '').strip()
+        subjects   = request.POST.get('subjects', '').strip()
+        designation = request.POST.get('qualification', '').strip()
+
+        if email:
+            base_username = email.split('@')[0]
+        else:
+            base_username = f"{first_name}.{last_name}".strip('.').lower() or 'staff'
+
+        username = base_username
+        counter = 1
+        while User.objects.filter(username=username).exists():
+            username = f"{base_username}{counter}"
+            counter += 1
+
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    first_name=first_name,
+                    last_name=last_name,
+                    password=User.objects.make_random_password(),
+                )
+                Staff.objects.create(
+                    user=user,
+                    campus=campus,
+                    designation=designation,
+                    subjects=subjects,
+                )
+            messages.success(request, 'Staff member added. Login username: ' + username)
+            return redirect('staff_list')
+        except IntegrityError:
+            messages.error(request, 'Could not add staff member. A constraint was violated.')
+
     return render(request, 'staff/staff_create.html', {'campuses': campuses})
 
 
@@ -78,20 +123,20 @@ def staff_update(request, pk):
     staff = get_object_or_404(get_scoped_staff(request.user), pk=pk)
     campuses = get_user_campuses(request.user)
     if request.method == 'POST':
-        staff.first_name = request.POST.get('first_name', staff.first_name)
-        staff.last_name = request.POST.get('last_name', staff.last_name)
-        staff.email = request.POST.get('email', staff.email)
-        staff.phone = request.POST.get('phone', staff.phone)
-        staff.subjects = request.POST.get('subjects', staff.subjects)
-        staff.qualification = request.POST.get(
-            'qualification', staff.qualification
-        )
+        user = staff.user
+        user.first_name = request.POST.get('first_name', user.first_name).strip()
+        user.last_name = request.POST.get('last_name', user.last_name).strip()
+        user.email = request.POST.get('email', user.email).strip()
+        staff.subjects = request.POST.get('subjects', staff.subjects).strip()
+        staff.designation = request.POST.get('qualification', staff.designation).strip()
         campus_id = request.POST.get('campus')
         if campus_id:
             new_campus = campuses.filter(pk=campus_id).first()
             if new_campus:
                 staff.campus = new_campus
-        staff.save()
+        with transaction.atomic():
+            user.save()
+            staff.save()
         messages.success(request, 'Staff updated.')
         return redirect('staff_detail', pk=staff.pk)
     return render(request, 'staff/staff_update.html', {
@@ -229,7 +274,7 @@ def teacher_mark_attendance(request):
                 student=student, date=today,
                 defaults={
                     'status': status,
-                    'marked_by': teacher,
+                    'staff': teacher,
                     'campus': teacher.campus,
                     'note': note,
                 },
@@ -263,21 +308,17 @@ def teacher_enter_grades(request):
         student = get_object_or_404(teacher.assigned_students, pk=student_id)
         Grade.objects.create(
             student=student,
-            entered_by=teacher,
+            staff=teacher,
             campus=teacher.campus,
             subject=request.POST.get('subject', '').strip(),
             score=request.POST.get('score') or 0,
-            max_score=request.POST.get('max_score') or 100,
-            term=request.POST.get('term', '').strip(),
-            exam_date=request.POST.get('exam_date') or None,
-            remarks=request.POST.get('remarks', '').strip(),
         )
         messages.success(request, 'Grade saved.')
         return redirect('teacher_enter_grades')
 
     recent = Grade.objects.filter(
-        entered_by=teacher
-    ).order_by('-created_at')[:10]
+        staff=teacher
+    ).order_by('-recorded_at')[:10]
     return render(request, 'staff/teacher_grades.html', {
         'students': students,
         'teacher': teacher,

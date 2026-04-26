@@ -3,9 +3,9 @@ from django.shortcuts import render, redirect
 from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Sum
+from django.db.models import Sum, Q
 
-from .models import FeeType, Payment
+from .models import Payment
 from authentication.utils import get_user_campuses
 
 
@@ -13,8 +13,20 @@ from authentication.utils import get_user_campuses
 def fee_dashboard(request):
     campuses = get_user_campuses(request.user)
     payments = Payment.objects.filter(campus__in=campuses).select_related(
-        'student', 'fee_type', 'campus'
+        'student', 'student__user', 'fee_type', 'campus'
     )
+
+    q = request.GET.get('q', '').strip()
+    if q:
+        payments = payments.filter(
+            Q(student__user__first_name__icontains=q) |
+            Q(student__user__last_name__icontains=q) |
+            Q(student__user__email__icontains=q) |
+            Q(student__roll_number__icontains=q) |
+            Q(fee_type__name__icontains=q) |
+            Q(status__icontains=q) |
+            Q(campus__name__icontains=q)
+        )
 
     total_expected = payments.aggregate(Sum('amount_paid'))['amount_paid__sum'] or 0
     collected = payments.filter(status='PAID').aggregate(
@@ -33,6 +45,7 @@ def fee_dashboard(request):
         'collected': collected,
         'pending': pending,
         'partial': partial,
+        'q': q,
     })
 
 
@@ -63,10 +76,13 @@ def record_payment(request):
     )
 
     if request.method == 'POST':
+        from datetime import date as _date
+        from django.utils.dateparse import parse_date
+
         student_id  = request.POST.get('student_id', '').strip()
         fee_type_id = request.POST.get('fee_type_id', '').strip()
         amount_raw  = request.POST.get('amount_paid', '').strip()
-        paid_on     = request.POST.get('paid_on', '').strip() or None
+        paid_on_raw = request.POST.get('paid_on', '').strip()
         status      = request.POST.get('status', '').strip()
 
         def _fail(msg):
@@ -77,13 +93,43 @@ def record_payment(request):
                 'post': request.POST,
             })
 
+        if paid_on_raw:
+            paid_on = parse_date(paid_on_raw)
+            if paid_on is None:
+                return _fail('Invalid date format for "Paid On". Use YYYY-MM-DD.')
+        else:
+            paid_on = _date.today()
+
         student = students.filter(pk=student_id).first()
         if not student:
             return _fail('Invalid student selection.')
 
-        fee_type = fee_types.filter(pk=fee_type_id, campus=student.campus).first()
-        if not fee_type:
-            return _fail('Fee type is invalid or does not belong to the student\'s campus.')
+        if fee_type_id == '__OTHER__':
+            new_name = request.POST.get('new_fee_type_name', '').strip()
+            new_amount_raw = request.POST.get('new_fee_type_amount', '').strip()
+
+            if not new_name:
+                return _fail('New fee type name is required.')
+            try:
+                new_amount = Decimal(new_amount_raw)
+                if new_amount <= 0:
+                    raise ValueError
+            except (InvalidOperation, ValueError):
+                return _fail('New fee type amount must be a positive number.')
+
+            from datetime import date, timedelta
+            fee_type, _ = _FeeType.objects.get_or_create(
+                campus=student.campus,
+                name=new_name,
+                defaults={
+                    'amount': new_amount,
+                    'due_date': date.today() + timedelta(days=30),
+                }
+            )
+        else:
+            fee_type = fee_types.filter(pk=fee_type_id, campus=student.campus).first()
+            if not fee_type:
+                return _fail('Fee type is invalid or does not belong to the student\'s campus.')
 
         try:
             amount_paid = Decimal(amount_raw)
@@ -134,8 +180,8 @@ def export_payments_csv(request):
     )
     for p in payments:
         writer.writerow([
-            f'{p.student.first_name} {p.student.last_name}',
-            p.fee_type.name, p.amount, p.status,
-            p.due_date, p.paid_date or '', p.campus.name,
+            f'{p.student.user.first_name} {p.student.user.last_name}',
+            p.fee_type.name, p.amount_paid, p.status,
+            p.fee_type.due_date or '', p.paid_on or '', p.campus.name,
         ])
     return response

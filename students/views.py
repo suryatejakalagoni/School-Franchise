@@ -1,8 +1,8 @@
 import csv
 import io
-from datetime import date
 from django.contrib.auth.models import User
 from django.db import transaction, IntegrityError
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
@@ -23,10 +23,27 @@ from authentication.utils import (
 @login_required
 @require_roles('OWNER', 'SUPERADMIN')
 def student_list(request):
-    students = get_scoped_students(request.user).select_related('campus')
+    campuses = get_user_campuses(request.user)
+    students = Student.objects.filter(
+        campus__in=campuses
+    ).select_related('user', 'campus')
+
+    q = request.GET.get('q', '').strip()
+    if q:
+        students = students.filter(
+            Q(user__first_name__icontains=q) |
+            Q(user__last_name__icontains=q) |
+            Q(user__username__icontains=q) |
+            Q(user__email__icontains=q) |
+            Q(roll_number__icontains=q) |
+            Q(guardian_name__icontains=q) |
+            Q(campus__name__icontains=q)
+        )
+
     return render(request, 'students/student_list.html', {
         'students': students,
-        'campuses': get_user_campuses(request.user),
+        'campuses': campuses,
+        'q': q,
     })
 
 
@@ -114,25 +131,49 @@ def student_create(request):
 def student_update(request, pk):
     student = get_object_or_404(get_scoped_students(request.user), pk=pk)
     campuses = get_user_campuses(request.user)
+
     if request.method == 'POST':
-        student.first_name = request.POST.get('first_name', student.first_name)
-        student.last_name = request.POST.get('last_name', student.last_name)
-        student.email = request.POST.get('email', student.email)
-        student.phone = request.POST.get('phone', student.phone)
+        user = student.user
+
+        user.first_name = request.POST.get(
+            'first_name', user.first_name
+        ).strip()
+        user.last_name = request.POST.get(
+            'last_name', user.last_name
+        ).strip()
+        new_email = request.POST.get('email', user.email).strip()
+        user.email = new_email
+
         student.roll_number = request.POST.get(
             'roll_number', student.roll_number
-        )
+        ).strip()
+
+        phone = request.POST.get('phone', '').strip()
+        if phone:
+            student.guardian_phone = phone
+
         campus_id = request.POST.get('campus')
         if campus_id:
             new_campus = campuses.filter(pk=campus_id).first()
             if new_campus:
                 student.campus = new_campus
+
         dob = request.POST.get('date_of_birth')
         if dob:
             student.date_of_birth = dob
-        student.save()
-        messages.success(request, 'Student updated.')
-        return redirect('student_detail', pk=student.pk)
+
+        try:
+            with transaction.atomic():
+                user.save()
+                student.save()
+            messages.success(request, 'Student updated.')
+            return redirect('student_detail', pk=student.pk)
+        except IntegrityError:
+            messages.error(
+                request,
+                'Could not save changes. Roll number may already exist '
+                'in this campus, or email is invalid.'
+            )
 
     return render(request, 'students/student_update.html', {
         'student': student,
@@ -159,45 +200,105 @@ def student_delete(request, pk):
 @require_roles('OWNER', 'SUPERADMIN')
 def bulk_upload(request):
     campuses = get_user_campuses(request.user)
-    if request.method == 'POST' and 'bulk_file' in request.FILES:
-        upload = request.FILES['bulk_file']
+
+    if request.method == 'POST' and 'csv_file' in request.FILES:
+        campus_id = request.POST.get('campus')
+        campus = campuses.filter(pk=campus_id).first()
+        if not campus:
+            messages.error(request, 'Please select a valid target campus.')
+            return redirect('student_bulk_upload')
+
+        upload = request.FILES['csv_file']
         created = 0
         errors = []
+
         try:
             text = upload.read().decode('utf-8-sig')
+        except UnicodeDecodeError:
+            messages.error(
+                request,
+                'CSV file is not UTF-8 encoded. Re-save and try again.'
+            )
+            return redirect('student_bulk_upload')
+
+        try:
             reader = csv.DictReader(io.StringIO(text))
             for i, row in enumerate(reader, start=2):
+                first_name = (row.get('first_name') or '').strip()
+                last_name = (row.get('last_name') or '').strip()
+                email = (row.get('email') or '').strip()
+                roll_number = (row.get('roll_number') or '').strip()
+                dob_raw = (row.get('date_of_birth') or '').strip()
+                dob = dob_raw if dob_raw else None
+
+                if not first_name or not last_name:
+                    errors.append(
+                        f'Row {i}: first_name and last_name are required.'
+                    )
+                    continue
+
+                if email:
+                    base_username = email.split('@')[0]
+                else:
+                    base_username = (
+                        f"{first_name}.{last_name}".strip('.').lower()
+                        or f"student{roll_number or i}"
+                    )
+
+                username = base_username
+                counter = 1
+                while User.objects.filter(username=username).exists():
+                    username = f"{base_username}{counter}"
+                    counter += 1
+
                 try:
-                    campus_id = row.get('campus_id', '')
-                    campus = (
-                        campuses.filter(pk=campus_id).first()
-                        if campus_id else campuses.first()
-                    )
-                    if campus is None:
-                        errors.append(f'Row {i}: no valid campus')
-                        continue
-                    Student.objects.create(
-                        campus=campus,
-                        first_name=row.get('first_name', ''),
-                        last_name=row.get('last_name', ''),
-                        email=row.get('email', ''),
-                        phone=row.get('phone', ''),
-                        date_of_birth=row.get('date_of_birth') or None,
-                        enrollment_date=row.get('enrollment_date') or date.today(),
-                        roll_number=row.get('roll_number', ''),
-                    )
+                    with transaction.atomic():
+                        user = User.objects.create_user(
+                            username=username,
+                            email=email,
+                            first_name=first_name,
+                            last_name=last_name,
+                            password=User.objects.make_random_password(),
+                        )
+                        Student.objects.create(
+                            user=user,
+                            campus=campus,
+                            grade_level=1,
+                            roll_number=roll_number,
+                            date_of_birth=dob,
+                        )
                     created += 1
+                except IntegrityError:
+                    errors.append(
+                        f'Row {i} ({first_name} {last_name}): '
+                        f'duplicate roll number or constraint error.'
+                    )
                 except Exception as exc:
                     errors.append(f'Row {i}: {exc}')
+
         except Exception as exc:
-            messages.error(request, f'File error: {exc}')
+            messages.error(request, f'CSV parse error: {exc}')
             return redirect('student_bulk_upload')
 
         if created:
-            messages.success(request, f'{created} students imported.')
-        for err in errors:
-            messages.warning(request, err)
-        return redirect('student_list')
+            messages.success(
+                request,
+                f'{created} student(s) imported successfully into {campus.name}.'
+            )
+        if errors:
+            messages.warning(request, f'{len(errors)} row(s) skipped:')
+            for err in errors[:10]:
+                messages.warning(request, err)
+            if len(errors) > 10:
+                messages.warning(
+                    request,
+                    f'... and {len(errors) - 10} more errors.'
+                )
+
+        if created:
+            return redirect('student_list')
+        else:
+            return redirect('student_bulk_upload')
 
     return render(request, 'students/bulk_upload.html', {
         'campuses': campuses,
@@ -216,11 +317,11 @@ def export_students_csv(request):
         'ID', 'First Name', 'Last Name', 'Email', 'Phone',
         'Roll Number', 'Campus', 'Enrollment Date', 'Active',
     ])
-    for s in get_scoped_students(request.user).select_related('campus'):
+    for s in get_scoped_students(request.user).select_related('user', 'campus'):
         writer.writerow([
-            s.pk, s.first_name, s.last_name, s.email, s.phone,
+            s.pk, s.user.first_name, s.user.last_name, s.user.email, s.guardian_phone,
             s.roll_number, s.campus.name if s.campus_id else '',
-            s.enrollment_date, s.is_active,
+            s.enrolled_at, s.user.is_active,
         ])
     return response
 
