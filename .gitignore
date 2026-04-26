@@ -50,3 +50,6 @@ audit_report.md
 *.png 
 diff_*.txt 
 Screenshot*.png 
+_dump.txt 
+view_dump.txt 
+students_bulk_upload_sample.csv 
