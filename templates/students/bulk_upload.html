@@ -36,7 +36,7 @@
             <div class="edu-form-group">
                 <label>CSV File</label>
                 <input type="file" name="csv_file" accept=".csv" required 
-                       style="padding: 10px; background: var(--bg-card-alt); border: 1px dashed var(--border); border-radius: 8px; color: #fff;">
+                       style="padding: 10px; background: var(--paper); border: 1px dashed var(--border); border-radius: 8px; color: var(--ink);">
             </div>
             <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 14px;">
                 <i class="bi bi-cloud-arrow-up"></i> Process Upload
@@ -49,16 +49,16 @@
         <div style="font-size: 13px; color: var(--text-muted);">
             <p style="margin-bottom: 12px;">Your CSV must include the following columns in order:</p>
             <ol style="padding-left: 20px; margin-bottom: 20px;">
-                <li style="margin-bottom: 6px;"><strong style="color: #fff;">first_name</strong> (Required)</li>
-                <li style="margin-bottom: 6px;"><strong style="color: #fff;">last_name</strong> (Required)</li>
-                <li style="margin-bottom: 6px;"><strong style="color: #fff;">email</strong> (Optional)</li>
-                <li style="margin-bottom: 6px;"><strong style="color: #fff;">roll_number</strong> (Optional)</li>
-                <li style="margin-bottom: 6px;"><strong style="color: #fff;">date_of_birth</strong> (YYYY-MM-DD)</li>
+                <li style="margin-bottom: 6px;"><strong style="color: var(--ink);">first_name</strong> (Required)</li>
+                <li style="margin-bottom: 6px;"><strong style="color: var(--ink);">last_name</strong> (Required)</li>
+                <li style="margin-bottom: 6px;"><strong style="color: var(--ink);">email</strong> (Optional)</li>
+                <li style="margin-bottom: 6px;"><strong style="color: var(--ink);">roll_number</strong> (Optional)</li>
+                <li style="margin-bottom: 6px;"><strong style="color: var(--ink);">date_of_birth</strong> (YYYY-MM-DD)</li>
             </ol>
-            <div style="background: var(--bg-card-alt); padding: 16px; border-radius: 8px; border: 1px solid var(--border);">
+            <div style="background: var(--paper); padding: 16px; border-radius: 8px; border: 1px solid var(--border);">
                 <div style="font-family: monospace; color: var(--accent); font-size: 11px;">
-                    first_name,last_name,email,roll_number,dob<br>
-                    John,Doe,john@ex.com,2024001,2010-05-15
+                    first_name,last_name,email,roll_number,date_of_birth<br>
+                    John,Doe,john@example.com,2024001,2010-05-15
                 </div>
             </div>
         </div>

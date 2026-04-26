@@ -19,21 +19,17 @@
       <div class="edu-form-row">
         <div class="edu-form-group">
           <label>First Name</label>
-          <input type="text" name="first_name" value="{{ staff.first_name }}" required>
+          <input type="text" name="first_name" value="{{ staff.user.first_name }}" required>
         </div>
         <div class="edu-form-group">
           <label>Last Name</label>
-          <input type="text" name="last_name" value="{{ staff.last_name }}" required>
+          <input type="text" name="last_name" value="{{ staff.user.last_name }}" required>
         </div>
       </div>
       <div class="edu-form-row">
         <div class="edu-form-group">
           <label>Email</label>
-          <input type="email" name="email" value="{{ staff.email|default:'' }}">
-        </div>
-        <div class="edu-form-group">
-          <label>Phone</label>
-          <input type="text" name="phone" value="{{ staff.phone|default:'' }}">
+          <input type="email" name="email" value="{{ staff.user.email|default:'' }}">
         </div>
       </div>
       <div class="edu-form-group">
@@ -51,8 +47,8 @@
         <input type="text" name="subjects" value="{{ staff.subjects|default:'' }}">
       </div>
       <div class="edu-form-group">
-        <label>Qualification</label>
-        <input type="text" name="qualification" value="{{ staff.qualification|default:'' }}">
+        <label>Designation / Qualification</label>
+        <input type="text" name="qualification" value="{{ staff.designation|default:'' }}">
       </div>
       <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 14px;">
         <i class="bi bi-save"></i> Save Changes

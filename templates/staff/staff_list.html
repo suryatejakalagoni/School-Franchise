@@ -7,9 +7,25 @@
   justify-content:space-between;align-items:flex-end;">
   <div>
     <div class="edu-page-header__sub">Operations</div>
-    <h1>Staff ({{ staff.count }})</h1>
+    <h1>Staff ({{ staff.count }}{% if q %} — filtered{% endif %})</h1>
   </div>
-  <a href="{% url 'admin_create_user' %}" class="btn-primary">
+  <form method="get"
+        style="display:flex;gap:8px;flex:1;max-width:360px;
+               margin:0 16px;align-self:center;">
+    <input type="search" name="q"
+           value="{{ q|default:'' }}"
+           placeholder="Search by name, email, designation, campus..."
+           class="edu-input"
+           style="flex:1;font-size:13px;padding:8px 12px;">
+    {% if q %}
+    <a href="{% url 'staff_list' %}"
+       class="btn-secondary btn-sm"
+       title="Clear search">
+      <i class="bi bi-x-lg"></i>
+    </a>
+    {% endif %}
+  </form>
+  <a href="{% url 'staff_create' %}" class="btn-primary">
     <i class="bi bi-plus-lg"></i> Add Staff
   </a>
 </div>
@@ -29,13 +45,13 @@
       <tr>
         <td>
           <div style="display:flex;align-items:center;gap:10px;">
-            <div class="edu-avatar-sm">{{ s.first_name|first }}</div>
+            <div class="edu-avatar-sm">{{ s.user.first_name|first|default:s.user.username|first }}</div>
             <div>
-              <div style="font-weight:500;color:#fff;">
-                {{ s.get_full_name }}
+              <div style="font-weight:500;color:var(--ink);">
+                {{ s.user.get_full_name|default:s.user.username }}
               </div>
               <div style="font-size:11px;color:var(--text-muted);">
-                {{ s.email|default:"—" }}
+                {{ s.user.email|default:"—" }}
               </div>
             </div>
           </div>
@@ -52,8 +68,8 @@
           </span>
         </td>
         <td>
-          <span class="badge {% if s.is_active %}badge-green{% else %}badge-red{% endif %}">
-            {% if s.is_active %}Active{% else %}Inactive{% endif %}
+          <span class="badge {% if s.user.is_active %}badge-green{% else %}badge-red{% endif %}">
+            {% if s.user.is_active %}Active{% else %}Inactive{% endif %}
           </span>
         </td>
         <td>

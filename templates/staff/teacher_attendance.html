@@ -38,22 +38,22 @@
         <tr>
           <td>
             <div style="font-weight:500;color:#fff;">
-              {{ student.get_full_name }}
+              {{ student.user.get_full_name }}
             </div>
           </td>
           <td>
             <input type="hidden" name="status_{{ student.pk }}"
               id="status_{{ student.pk }}"
-              value="{{ existing|get_item:student.pk|default:'ABSENT' }}">
+              value="{{ student.today_status|default:'ABSENT' }}">
             <div style="display:flex;gap:6px;">
               <button type="button" onclick="setStatus({{ student.pk }},'PRESENT')"
                 id="btn_present_{{ student.pk }}"
                 class="att-btn"
                 style="padding:6px 12px;border-radius:6px;border:1px solid;
                 font-size:11px;font-weight:600;cursor:pointer;
-                border-color:{% if existing|get_item:student.pk == 'PRESENT' %}var(--success){% else %}var(--border){% endif %};
-                background:{% if existing|get_item:student.pk == 'PRESENT' %}rgba(34,197,94,0.2){% else %}transparent{% endif %};
-                color:{% if existing|get_item:student.pk == 'PRESENT' %}var(--success){% else %}var(--text-muted){% endif %};">
+                border-color:{% if student.today_status == 'PRESENT' %}var(--success){% else %}var(--border){% endif %};
+                background:{% if student.today_status == 'PRESENT' %}rgba(34,197,94,0.2){% else %}transparent{% endif %};
+                color:{% if student.today_status == 'PRESENT' %}var(--success){% else %}var(--text-muted){% endif %};">
                 P
               </button>
               <button type="button" onclick="setStatus({{ student.pk }},'ABSENT')"
@@ -61,9 +61,9 @@
                 class="att-btn"
                 style="padding:6px 12px;border-radius:6px;border:1px solid;
                 font-size:11px;font-weight:600;cursor:pointer;
-                border-color:{% if existing|get_item:student.pk == 'ABSENT' or not existing|get_item:student.pk %}var(--danger){% else %}var(--border){% endif %};
-                background:{% if existing|get_item:student.pk == 'ABSENT' or not existing|get_item:student.pk %}rgba(239,68,68,0.2){% else %}transparent{% endif %};
-                color:{% if existing|get_item:student.pk == 'ABSENT' or not existing|get_item:student.pk %}var(--danger){% else %}var(--text-muted){% endif %};">
+                border-color:{% if student.today_status == 'ABSENT' or not student.today_status %}var(--danger){% else %}var(--border){% endif %};
+                background:{% if student.today_status == 'ABSENT' or not student.today_status %}rgba(239,68,68,0.2){% else %}transparent{% endif %};
+                color:{% if student.today_status == 'ABSENT' or not student.today_status %}var(--danger){% else %}var(--text-muted){% endif %};">
                 A
               </button>
               <button type="button" onclick="setStatus({{ student.pk }},'LATE')"
@@ -71,9 +71,9 @@
                 class="att-btn"
                 style="padding:6px 12px;border-radius:6px;border:1px solid;
                 font-size:11px;font-weight:600;cursor:pointer;
-                border-color:{% if existing|get_item:student.pk == 'LATE' %}var(--warning){% else %}var(--border){% endif %};
-                background:{% if existing|get_item:student.pk == 'LATE' %}rgba(245,158,11,0.2){% else %}transparent{% endif %};
-                color:{% if existing|get_item:student.pk == 'LATE' %}var(--warning){% else %}var(--text-muted){% endif %};">
+                border-color:{% if student.today_status == 'LATE' %}var(--warning){% else %}var(--border){% endif %};
+                background:{% if student.today_status == 'LATE' %}rgba(245,158,11,0.2){% else %}transparent{% endif %};
+                color:{% if student.today_status == 'LATE' %}var(--warning){% else %}var(--text-muted){% endif %};">
                 L
               </button>
             </div>

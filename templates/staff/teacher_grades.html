@@ -21,7 +21,7 @@
         <select name="student" required>
           <option value="">— Select Student —</option>
           {% for s in students %}
-          <option value="{{ s.pk }}">{{ s.get_full_name }}</option>
+          <option value="{{ s.pk }}">{{ s.user.get_full_name }}</option>
           {% endfor %}
         </select>
       </div>
@@ -96,9 +96,9 @@
       <tbody>
         {% for g in recent_grades %}
         <tr>
-          <td style="font-size:12px;">{{ g.student.get_full_name }}</td>
+          <td style="font-size:12px;">{{ g.student.user.get_full_name }}</td>
           <td style="font-size:12px;">{{ g.subject }}</td>
-          <td style="font-size:12px;">{{ g.score }}/{{ g.max_score }}</td>
+          <td style="font-size:12px;">{{ g.score }}</td>
           <td>
             <span class="badge badge-gold">{{ g.grade_label }}</span>
           </td>
