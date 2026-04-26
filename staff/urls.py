@@ -9,6 +9,9 @@ urlpatterns = [
     path('<int:pk>/update/', views.staff_update, name='staff_update'),
     path('<int:pk>/delete/', views.staff_delete, name='staff_delete'),
 
+    path('<int:staff_id>/assign-mentee/', views.assign_mentee, name='assign_mentee'),
+    path('mentee/<int:student_id>/unassign/', views.unassign_mentee, name='unassign_mentee'),
+
     # Teacher views
     path('teacher/', views.teacher_dashboard, name='teacher_dashboard'),
     path('teacher/students/', views.teacher_students, name='teacher_students'),

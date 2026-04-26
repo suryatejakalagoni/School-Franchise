@@ -83,6 +83,14 @@ class Student(models.Model):
     date_of_birth = models.DateField(null=True, blank=True)
     guardian_name = models.CharField(max_length=120, blank=True)
     guardian_phone = models.CharField(max_length=15, blank=True)
+    mentor = models.ForeignKey(
+        'Staff',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='mentees',
+        help_text='Assigned teacher/mentor for this student',
+    )
     enrolled_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

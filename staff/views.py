@@ -3,9 +3,10 @@ from datetime import date
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db.models import Q
 
 from .models import Staff
-from authentication.models import Broadcast, Grade, Attendance
+from authentication.models import Broadcast, Grade, Attendance, Student
 from authentication.utils import (
     get_user_campuses,
     get_scoped_staff,
@@ -36,7 +37,17 @@ def staff_list(request):
 @require_roles('OWNER', 'SUPERADMIN')
 def staff_detail(request, pk):
     staff = get_object_or_404(get_scoped_staff(request.user), pk=pk)
-    return render(request, 'staff/staff_detail.html', {'staff': staff})
+    available_students = Student.objects.filter(
+        campus=staff.campus
+    ).filter(
+        Q(mentor__isnull=True) | Q(mentor=staff)
+    ).select_related('user')
+    mentees = staff.mentees.all().select_related('user')
+    return render(request, 'staff/staff_detail.html', {
+        'staff': staff,
+        'available_students': available_students,
+        'mentees': mentees,
+    })
 
 
 @login_required
@@ -98,6 +109,45 @@ def staff_delete(request, pk):
         messages.success(request, 'Staff deleted.')
         return redirect('staff_list')
     return render(request, 'staff/staff_delete.html', {'staff': staff})
+
+
+@login_required
+def assign_mentee(request, staff_id):
+    role = request.user.profile.role
+    if not request.user.is_superuser and role != 'SUPERADMIN':
+        return redirect('dashboard')
+    staff = get_object_or_404(Staff, pk=staff_id)
+    if request.method == 'POST':
+        student_id = request.POST.get('student_id')
+        student = get_object_or_404(
+            Student,
+            pk=student_id,
+            campus=staff.campus,
+        )
+        student.mentor = staff
+        student.save()
+        messages.success(
+            request,
+            f'{student.user.get_full_name() or student.user.username} '
+            f'assigned as mentee.'
+        )
+    return redirect('staff_detail', pk=staff_id)
+
+
+@login_required
+def unassign_mentee(request, student_id):
+    role = request.user.profile.role
+    if not request.user.is_superuser and role != 'SUPERADMIN':
+        return redirect('dashboard')
+    student = get_object_or_404(Student, pk=student_id)
+    if request.method == 'POST':
+        staff_id = student.mentor.pk if student.mentor else None
+        student.mentor = None
+        student.save()
+        messages.success(request, 'Mentee unassigned.')
+        if staff_id:
+            return redirect('staff_detail', pk=staff_id)
+    return redirect('staff_list')
 
 
 # ─── Teacher-side views (STAFF role only) ────────────────────
