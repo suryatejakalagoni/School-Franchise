@@ -38,7 +38,7 @@
             <tbody>
                 {% for data in campus_data %}
                 <tr>
-                    <td style="font-weight: 600; color: #fff;">{{ data.name }}</td>
+                    <td style="font-weight: 600; color: var(--ink);">{{ data.name }}</td>
                     <td>{{ data.student_count }}</td>
                     <td>{{ data.staff_count }}</td>
                     <td><span class="badge badge-green">Operational</span></td>
@@ -63,7 +63,7 @@
         <div style="display: flex; flex-direction: column; gap: 10px;">
             <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border);">
                 <span style="font-size: 13px; color: var(--text-muted);">Realized Income</span>
-                <span style="font-size: 13px; color: #fff; font-weight: 600;">₹{{ collected|floatformat:0 }}</span>
+                <span style="font-size: 13px; color: var(--ink); font-weight: 600;">₹{{ collected|floatformat:0 }}</span>
             </div>
             <div style="display: flex; justify-content: space-between; padding: 10px 0;">
                 <span style="font-size: 13px; color: var(--text-muted);">Outstanding Receivables</span>
