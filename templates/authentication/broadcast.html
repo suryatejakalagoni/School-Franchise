@@ -68,7 +68,7 @@
         {% if history %}
             {% for b in history %}
             <div style="padding: 16px; background: var(--bg-card-alt); border-radius: 8px; margin-bottom: 12px; border-left: 3px solid var(--accent);">
-                <div style="font-weight: 600; color: #fff; margin-bottom: 4px;">{{ b.title }}</div>
+                <div style="font-weight: 600; color: var(--ink); margin-bottom: 4px;">{{ b.title }}</div>
                 <div style="font-size: 11px; color: var(--accent); margin-bottom: 8px;">
                     TO: {% if b.campus %}{{ b.campus.name|upper }}{% else %}ALL CAMPUSES{% endif %} &middot; {{ b.created_at|date:"d M Y, H:i" }}
                 </div>

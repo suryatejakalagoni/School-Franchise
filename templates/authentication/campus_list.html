@@ -8,6 +8,22 @@
     <div class="edu-page-header__sub">Operations</div>
     <h1>Campuses</h1>
   </div>
+  <form method="get"
+        style="display:flex;gap:8px;flex:1;max-width:360px;
+               margin:0 16px;align-self:center;">
+    <input type="search" name="q"
+           value="{{ q|default:'' }}"
+           placeholder="Search by name, address, owner..."
+           class="edu-input"
+           style="flex:1;font-size:13px;padding:8px 12px;">
+    {% if q %}
+    <a href="{% url 'campus_list' %}"
+       class="btn-secondary btn-sm"
+       title="Clear search">
+      <i class="bi bi-x-lg"></i>
+    </a>
+    {% endif %}
+  </form>
   {% if request.user.profile.role == 'SUPERADMIN' or request.user.profile.role == 'OWNER' or request.user.is_superuser %}
   <a href="{% url 'campus_create' %}" class="btn-primary">
     <i class="bi bi-plus-lg"></i> New Campus

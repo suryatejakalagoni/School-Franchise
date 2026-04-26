@@ -16,7 +16,7 @@
                 <div class="edu-avatar" style="width: 100px; height: 100px; font-size: 40px; margin: 0 auto 20px;">
                     {{ request.user.username|first|upper }}
                 </div>
-                <h3 style="font-family: 'Playfair Display', serif; color: #fff; margin-bottom: 8px;">{{ request.user.get_full_name|default:request.user.username }}</h3>
+                <h3 style="font-family: 'Playfair Display', serif; color: var(--ink); margin-bottom: 8px;">{{ request.user.get_full_name|default:request.user.username }}</h3>
                 <span class="badge badge-gold" style="margin-bottom: 24px;">{{ user.userprofile.role }}</span>
                 
                 <div style="text-align: left; font-size: 12px; color: var(--text-muted);">
