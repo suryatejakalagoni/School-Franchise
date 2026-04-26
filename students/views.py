@@ -1,10 +1,13 @@
 import csv
 import io
 from datetime import date
+from django.contrib.auth.models import User
+from django.db import transaction, IntegrityError
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils import timezone
 
 from .models import Student
 from authentication.utils import (
@@ -41,22 +44,65 @@ def student_create(request):
     campuses = get_user_campuses(request.user)
 
     if request.method == 'POST':
-        campus_id = request.POST.get('campus')
-        campus = get_object_or_404(campuses, pk=campus_id)
-        dob = request.POST.get('date_of_birth') or None
-        enrollment = request.POST.get('enrollment_date') or date.today()
-        Student.objects.create(
-            campus=campus,
-            first_name=request.POST.get('first_name', '').strip(),
-            last_name=request.POST.get('last_name', '').strip(),
-            email=request.POST.get('email', '').strip(),
-            phone=request.POST.get('phone', '').strip(),
-            date_of_birth=dob,
-            enrollment_date=enrollment,
-            roll_number=request.POST.get('roll_number', '').strip(),
-        )
-        messages.success(request, 'Student enrolled successfully.')
-        return redirect('student_list')
+        campus_id  = request.POST.get('campus')
+        campus     = get_object_or_404(campuses, pk=campus_id)
+        first_name = request.POST.get('first_name', '').strip()
+        last_name  = request.POST.get('last_name', '').strip()
+        email      = request.POST.get('email', '').strip()
+        phone      = request.POST.get('phone', '').strip()
+        roll_number = request.POST.get('roll_number', '').strip()
+        dob        = request.POST.get('date_of_birth') or None
+        enrollment = request.POST.get('enrollment_date') or None
+
+        if email:
+            base_username = email.split('@')[0]
+        elif first_name or last_name:
+            base_username = (
+                f"{first_name}.{last_name}".strip('.').lower() or 'student'
+            )
+        else:
+            base_username = f"student{roll_number or 'new'}"
+
+        username = base_username
+        counter  = 1
+        while User.objects.filter(username=username).exists():
+            username = f"{base_username}{counter}"
+            counter += 1
+
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    first_name=first_name,
+                    last_name=last_name,
+                    password=User.objects.make_random_password(),
+                )
+                student_kwargs = {
+                    'user': user,
+                    'campus': campus,
+                    'grade_level': 1,   # form has no grade field; default until form is updated
+                    'roll_number': roll_number,
+                    'date_of_birth': dob,
+                    'guardian_phone': phone,
+                }
+                if enrollment:
+                    student_kwargs['enrolled_at'] = enrollment
+                Student.objects.create(**student_kwargs)
+
+            messages.success(
+                request,
+                f'Student "{first_name} {last_name}" enrolled. '
+                f'Login username: {username}'
+            )
+            return redirect('student_list')
+
+        except IntegrityError:
+            messages.error(
+                request,
+                'Could not enroll student. Roll number may already exist '
+                'in this campus, or another constraint was violated.'
+            )
 
     return render(request, 'students/student_create.html', {
         'campuses': campuses,
