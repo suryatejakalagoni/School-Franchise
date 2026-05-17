@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}{{ campus.name }}{% endblock %}
+{% block breadcrumb %}Campus Detail{% endblock %}
+
+{% block content %}
+<a href="{% url 'campus_list' %}" class="edu-back">
+  <i class="bi bi-arrow-left"></i> Back to Campuses
+</a>
+
+<div class="edu-page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+  <div>
+    <div class="edu-page-header__sub">{{ campus.code }}</div>
+    <h1>{{ campus.name }}</h1>
+  </div>
+  <div style="display: flex; gap: var(--space-3);">
+    <a href="{% url 'campus_edit' campus.pk %}" class="btn-secondary">
+      <i class="bi bi-pencil"></i> Edit
+    </a>
+    <a href="{% url 'campus_delete' campus.pk %}" class="btn-danger">
+      <i class="bi bi-trash"></i> Delete
+    </a>
+  </div>
+</div>
+
+<div class="edu-stats" style="margin-bottom: var(--space-6);">
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ student_count }}</div>
+    <div class="edu-stat__label">Students</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ staff_count }}</div>
+    <div class="edu-stat__label">Staff</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ fee_type_count }}</div>
+    <div class="edu-stat__label">Fee Types</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ broadcast_count }}</div>
+    <div class="edu-stat__label">Broadcasts</div>
+  </div>
+</div>
+
+<div class="edu-card">
+  <div class="edu-card__title">
+    <i class="bi bi-building" style="color: var(--ink-coral);"></i>
+    Campus Information
+  </div>
+  <table style="width: 100%; border-collapse: collapse;">
+    <tr>
+      <td class="dash-label">Name</td>
+      <td class="dash-value">{{ campus.name }}</td>
+    </tr>
+    <tr>
+      <td class="dash-label">Code</td>
+      <td class="dash-value">
+        <span class="badge badge-gold">{{ campus.code }}</span>
+      </td>
+    </tr>
+    <tr>
+      <td class="dash-label">City</td>
+      <td class="dash-value">{{ campus.city|default:"—" }}</td>
+    </tr>
+    <tr>
+      <td class="dash-label">Address</td>
+      <td class="dash-value">{{ campus.address|default:"—" }}</td>
+    </tr>
+    <tr>
+      <td class="dash-label">Phone</td>
+      <td class="dash-value">{{ campus.phone|default:"—" }}</td>
+    </tr>
+    <tr>
+      <td class="dash-label">Owner</td>
+      <td class="dash-value">
+        {{ campus.owner.user.username }}
+        {% if campus.previous_owner %}
+        <div style="font-size: 0.75rem; color: var(--ink-soft); margin-top: var(--space-1);">
+          Previously owned by: {{ campus.previous_owner.user.username }}
+        </div>
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <td class="dash-label">Created</td>
+      <td class="dash-value">{{ campus.created_at|date:"d M Y" }}</td>
+    </tr>
+  </table>
+</div>
+
+<style>
+  .dash-label {
+    font-family: var(--font-ui);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding: var(--space-3) var(--space-4) var(--space-3) 0;
+    white-space: nowrap;
+    width: 160px;
+    vertical-align: top;
+  }
+  .dash-value {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--ink);
+    padding: var(--space-3) 0;
+  }
+</style>
+{% endblock %}

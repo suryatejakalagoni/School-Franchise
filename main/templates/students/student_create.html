@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Enroll Student{% endblock %}
+{% block breadcrumb %}Enroll Student{% endblock %}
+
+{% block content %}
+<a href="{% url 'student_list' %}" class="edu-back">
+  <i class="bi bi-arrow-left"></i> Back to Students
+</a>
+
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Operations</div>
+  <h1>Enroll Student</h1>
+</div>
+
+<div style="max-width:640px;">
+  <div class="edu-card">
+    <div class="edu-card__title">Student Information</div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>First Name</label>
+          <input type="text" name="first_name" 
+            placeholder="First name" required>
+        </div>
+        <div class="edu-form-group">
+          <label>Last Name</label>
+          <input type="text" name="last_name" 
+            placeholder="Last name" required>
+        </div>
+      </div>
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Email</label>
+          <input type="email" name="email" 
+            placeholder="student@example.com">
+        </div>
+        <div class="edu-form-group">
+          <label>Phone</label>
+          <input type="text" name="phone" placeholder="Phone number">
+        </div>
+      </div>
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Date of Birth</label>
+          <input type="date" name="date_of_birth">
+        </div>
+        <div class="edu-form-group">
+          <label>Enrollment Date</label>
+          <input type="date" name="enrollment_date">
+        </div>
+      </div>
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Roll Number</label>
+          <input type="text" name="roll_number" 
+            placeholder="e.g. 2024001">
+        </div>
+        <div class="edu-form-group">
+          <label>Campus</label>
+          <select name="campus" required>
+            <option value="">— Select Campus —</option>
+            {% for c in campuses %}
+            <option value="{{ c.pk }}">
+              {{ c.name }} ({{ c.code }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn-primary"
+        style="width:100%;justify-content:center;
+        padding:13px;font-size:14px;">
+        <i class="bi bi-person-check"></i> Enroll Student
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

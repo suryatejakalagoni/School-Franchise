@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Offers Received{% endblock %}
+{% block breadcrumb %}Offers Received{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Franchise Exchange</div>
+  <h1>Offers Received</h1>
+</div>
+
+{% if offers %}
+  {% regroup offers by listing as listing_groups %}
+  {% for group in listing_groups %}
+  <div class="edu-card" style="margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;
+      align-items:center;margin-bottom:16px;
+      padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-family:'Playfair Display',serif;
+          font-size:16px;font-weight:600;color:#fff;">
+          {{ group.grouper.title }}
+        </div>
+        <span class="badge {% if group.grouper.status == 'OPEN' %}badge-green{% else %}badge-muted{% endif %}"
+          style="margin-top:4px;">
+          {{ group.grouper.status }}
+        </span>
+      </div>
+      <a href="{% url 'listing_detail' group.grouper.pk %}"
+        class="btn-secondary btn-sm">
+        View Listing
+      </a>
+    </div>
+
+    {% for o in group.list %}
+    <div style="padding:16px;background:var(--bg-card-alt);
+      border-radius:8px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;
+        align-items:flex-start;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="edu-avatar-sm">
+            {{ o.buyer.user.get_full_name|first|upper }}
+          </div>
+          <div>
+            <div style="font-weight:600;color:#fff;font-size:13px;">
+              {{ o.buyer.user.get_full_name }}
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);">
+              {{ o.buyer_campus.name|default:"No campus" }}
+            </div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:20px;font-weight:700;
+            color:var(--accent);">
+            ₹{{ o.offer_amount_inr|floatformat:0 }}
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);">
+            {{ o.created_at|date:"d M Y" }}
+          </div>
+        </div>
+      </div>
+
+      {% if o.message %}
+      <div style="margin-top:10px;padding:10px;
+        background:var(--bg-card);border-radius:6px;
+        font-size:12px;color:var(--text-muted);">
+        "{{ o.message }}"
+      </div>
+      {% endif %}
+
+      <div style="display:flex;justify-content:space-between;
+        align-items:center;margin-top:12px;">
+        <span class="badge
+          {% if o.status == 'PENDING' %}badge-yellow
+          {% elif o.status == 'ACCEPTED' %}badge-green
+          {% else %}badge-red{% endif %}">
+          {{ o.status }}
+        </span>
+        {% if o.status == 'PENDING' %}
+        <div style="display:flex;gap:8px;">
+          <form method="post"
+            action="{% url 'offer_respond' o.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="accept">
+            <button class="btn-success btn-sm" type="submit">
+              <i class="bi bi-check-lg"></i> Accept
+            </button>
+          </form>
+          <form method="post"
+            action="{% url 'offer_respond' o.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="reject">
+            <button class="btn-danger btn-sm" type="submit">
+              <i class="bi bi-x-lg"></i> Reject
+            </button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+{% else %}
+<div class="edu-card">
+  <div class="edu-empty">
+    <i class="bi bi-inbox"></i>
+    <p>No offers received yet.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

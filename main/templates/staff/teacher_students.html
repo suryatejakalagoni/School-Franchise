@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}My Students{% endblock %}
+{% block breadcrumb %}My Students{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Teacher Tools</div>
+  <h1>My Students ({{ students.count }})</h1>
+</div>
+
+{% if students %}
+<div class="edu-grid-3">
+  {% for s in students %}
+  <div class="edu-card" style="padding:20px;">
+    <div style="display:flex;align-items:center;gap:12px;
+      margin-bottom:16px;">
+      <div class="edu-avatar" style="width:44px;height:44px;
+        font-size:18px;">{{ s.first_name|first }}</div>
+      <div>
+        <div style="font-weight:600;color:#fff;font-size:14px;">
+          {{ s.get_full_name }}
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);">
+          Enrolled {{ s.enrollment_date }}
+        </div>
+      </div>
+    </div>
+    <a href="{% url 'teacher_student_detail' s.pk %}" 
+      class="btn-secondary btn-sm" 
+      style="width:100%;justify-content:center;">
+      <i class="bi bi-eye"></i> View Profile
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="edu-card">
+  <div class="edu-empty">
+    <i class="bi bi-people"></i>
+    <p>No students assigned yet. Contact your campus admin.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

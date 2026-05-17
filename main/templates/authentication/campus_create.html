@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Create Campus{% endblock %}
+{% block breadcrumb %}Create Campus{% endblock %}
+
+{% block content %}
+<a href="{% url 'campus_list' %}" class="edu-back">
+  <i class="bi bi-arrow-left"></i> Back to Campuses
+</a>
+
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Operations</div>
+  <h1>Create Campus</h1>
+  <p style="font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-soft); margin-top: var(--space-2);">
+    Add a new campus to your network
+  </p>
+</div>
+
+<div class="edu-card" style="max-width: 640px;">
+
+  {% if messages %}
+  {% for message in messages %}
+  <div class="edu-message {{ message.tags }}" style="margin-bottom: var(--space-6);">
+    {% if message.tags == 'success' %}<i class="bi bi-check-circle"></i>
+    {% elif message.tags == 'error' %}<i class="bi bi-x-circle"></i>
+    {% else %}<i class="bi bi-info-circle"></i>{% endif %}
+    {{ message }}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if request.user.profile.role == 'OWNER' %}
+    <div style="margin-bottom: var(--space-6); padding: var(--space-3) var(--space-4);
+      background: var(--paper-deep); border-left: 2px solid var(--ink-coral);
+      font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-soft);">
+      Creating campus under: <strong style="color: var(--ink);">{{ request.user.username }}</strong>
+    </div>
+    {% endif %}
+
+    {# Name #}
+    <div class="edu-form-group">
+      <label>
+        Campus Name <span style="color: var(--ink-coral);">*</span>
+      </label>
+      <input type="text" name="name" value="{{ form.name.value|default:'' }}"
+        placeholder="e.g. Akshara Banjara Hills" autofocus>
+      {% if form.name.errors %}
+      <div style="font-family: var(--font-mono); font-size: 0.75rem;
+        color: var(--ink-coral-deep); margin-top: var(--space-2);">
+        {% for e in form.name.errors %}{{ e }}{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {# City #}
+    <div class="edu-form-group">
+      <label>
+        City <span style="color: var(--ink-coral);">*</span>
+      </label>
+      <input type="text" name="city" value="{{ form.city.value|default:'' }}"
+        placeholder="e.g. Hyderabad">
+      {% if form.city.errors %}
+      <div style="font-family: var(--font-mono); font-size: 0.75rem;
+        color: var(--ink-coral-deep); margin-top: var(--space-2);">
+        {% for e in form.city.errors %}{{ e }}{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {# Owner dropdown — superadmin only #}
+    {% if 'owner' in form.fields %}
+    <div class="edu-form-group">
+      <label>
+        Assign to Owner <span style="color: var(--ink-coral);">*</span>
+      </label>
+      <select name="owner">
+        <option value="">— Select owner —</option>
+        {% for obj in form.fields.owner.queryset %}
+        <option value="{{ obj.pk }}"
+          {% if form.owner.value|stringformat:"s" == obj.pk|stringformat:"s" %}selected{% endif %}>
+          {{ form.fields.owner.label_from_instance|default:'' }}{{ obj.user.username }}{% if obj.user.email %} ({{ obj.user.email }}){% endif %}
+        </option>
+        {% endfor %}
+      </select>
+      {% if form.owner.errors %}
+      <div style="font-family: var(--font-mono); font-size: 0.75rem;
+        color: var(--ink-coral-deep); margin-top: var(--space-2);">
+        {% for e in form.owner.errors %}{{ e }}{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {# Address #}
+    <div class="edu-form-group">
+      <label>Address</label>
+      <textarea name="address" rows="3"
+        placeholder="Street address, area…">{{ form.address.value|default:'' }}</textarea>
+      {% if form.address.errors %}
+      <div style="font-family: var(--font-mono); font-size: 0.75rem;
+        color: var(--ink-coral-deep); margin-top: var(--space-2);">
+        {% for e in form.address.errors %}{{ e }}{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {# Phone #}
+    <div class="edu-form-group">
+      <label>Phone</label>
+      <input type="text" name="phone" value="{{ form.phone.value|default:'' }}"
+        placeholder="e.g. +91 99999 00000">
+      {% if form.phone.errors %}
+      <div style="font-family: var(--font-mono); font-size: 0.75rem;
+        color: var(--ink-coral-deep); margin-top: var(--space-2);">
+        {% for e in form.phone.errors %}{{ e }}{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <p style="font-family: var(--font-mono); font-size: 0.75rem;
+      color: var(--ink-soft); margin-bottom: var(--space-8);">
+      Campus code will be auto-generated (format: PREFX-001)
+    </p>
+
+    <div style="display: flex; gap: var(--space-4);">
+      <button type="submit" class="btn-primary">
+        <i class="bi bi-plus-circle"></i> Create Campus
+      </button>
+      <a href="{% url 'campus_list' %}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

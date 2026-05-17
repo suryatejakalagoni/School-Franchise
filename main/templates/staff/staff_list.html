@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Staff{% endblock %}
+{% block breadcrumb %}Staff Management{% endblock %}
+
+{% block content %}
+<div class="edu-page-header" style="display:flex;
+  justify-content:space-between;align-items:flex-end;">
+  <div>
+    <div class="edu-page-header__sub">Operations</div>
+    <h1>Staff ({{ staff.count }}{% if q %} — filtered{% endif %})</h1>
+  </div>
+  <form method="get"
+        style="display:flex;gap:8px;flex:1;max-width:360px;
+               margin:0 16px;align-self:center;">
+    <input type="search" name="q"
+           value="{{ q|default:'' }}"
+           placeholder="Search by name, email, designation, campus..."
+           class="edu-input"
+           style="flex:1;font-size:13px;padding:8px 12px;">
+    {% if q %}
+    <a href="{% url 'staff_list' %}"
+       class="btn-secondary btn-sm"
+       title="Clear search">
+      <i class="bi bi-x-lg"></i>
+    </a>
+    {% endif %}
+  </form>
+  <a href="{% url 'staff_create' %}" class="btn-primary">
+    <i class="bi bi-plus-lg"></i> Add Staff
+  </a>
+</div>
+
+<div class="edu-card">
+  {% if staff %}
+  <table class="edu-table">
+    <thead>
+      <tr>
+        <th>Staff Member</th><th>Campus</th>
+        <th>Subjects</th><th>Students</th>
+        <th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in staff %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="edu-avatar-sm">{{ s.user.first_name|first|default:s.user.username|first }}</div>
+            <div>
+              <div style="font-weight:500;color:var(--ink);">
+                {{ s.user.get_full_name|default:s.user.username }}
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);">
+                {{ s.user.email|default:"—" }}
+              </div>
+            </div>
+          </div>
+        </td>
+        <td style="font-size:12px;color:var(--text-muted);">
+          {{ s.campus.name }}
+        </td>
+        <td style="font-size:12px;color:var(--text-muted);">
+          {{ s.subjects|default:"—" }}
+        </td>
+        <td>
+          <span class="badge badge-blue">
+            {{ s.assigned_students.count }}
+          </span>
+        </td>
+        <td>
+          <span class="badge {% if s.user.is_active %}badge-green{% else %}badge-red{% endif %}">
+            {% if s.user.is_active %}Active{% else %}Inactive{% endif %}
+          </span>
+        </td>
+        <td>
+          <a href="{% url 'staff_detail' s.pk %}" class="btn-icon" title="View">
+            <i class="bi bi-eye"></i>
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="edu-empty">
+    <i class="bi bi-person-badge"></i>
+    <p>No staff members yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Browse Listings{% endblock %}
+{% block breadcrumb %}Browse Listings{% endblock %}
+
+{% block content %}
+<div class="edu-page-header" style="display:flex;
+  justify-content:space-between;align-items:flex-end;">
+  <div>
+    <div class="edu-page-header__sub">Franchise Exchange</div>
+    <h1>Browse Listings</h1>
+  </div>
+  <a href="{% url 'listing_create' %}" class="btn-primary">
+    <i class="bi bi-plus-lg"></i> New Listing
+  </a>
+</div>
+
+<!-- Filter tabs -->
+<div style="display:flex;gap:8px;margin-bottom:20px;">
+  <a href="{% url 'listing_list' %}"
+    class="btn-{% if not filter_type %}primary{% else %}secondary{% endif %} btn-sm">
+    All
+  </a>
+  <a href="{% url 'listing_list' %}?type=FOR_SALE"
+    class="btn-{% if filter_type == 'FOR_SALE' %}primary{% else %}secondary{% endif %} btn-sm">
+    For Sale
+  </a>
+  <a href="{% url 'listing_list' %}?type=SEEKING_ACQUISITION"
+    class="btn-{% if filter_type == 'SEEKING_ACQUISITION' %}primary{% else %}secondary{% endif %} btn-sm">
+    Seeking Acquisition
+  </a>
+</div>
+
+{% if listings %}
+<div class="edu-grid-3">
+  {% for l in listings %}
+  <div class="edu-card" style="padding:20px;">
+    <div style="display:flex;justify-content:space-between;
+      margin-bottom:12px;">
+      <span class="badge {% if l.listing_type == 'FOR_SALE' %}badge-gold{% else %}badge-blue{% endif %}">
+        {% if l.listing_type == 'FOR_SALE' %}For Sale{% else %}Seeking{% endif %}
+      </span>
+      <span style="font-size:11px;color:var(--text-muted);">
+        {{ l.created_at|timesince }} ago
+      </span>
+    </div>
+    <div style="font-family:'Playfair Display',serif;
+      font-size:16px;font-weight:600;color:#fff;
+      margin-bottom:6px;">{{ l.title }}</div>
+    <div style="font-size:12px;color:var(--text-muted);
+      margin-bottom:12px;">
+      {{ l.seller.user.get_full_name|default:l.seller.user.username }} · {{ l.campuses_included.count }} campus{{ l.campuses_included.count|pluralize:"es" }}
+    </div>
+    <div style="font-size:22px;font-weight:700;
+      color:var(--accent);margin-bottom:16px;">
+      ₹{{ l.asking_price_inr|floatformat:0 }}
+    </div>
+    <a href="{% url 'listing_detail' l.pk %}"
+      class="btn-secondary btn-sm"
+      style="width:100%;justify-content:center;">
+      <i class="bi bi-eye"></i> View Details
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="edu-card">
+  <div class="edu-empty">
+    <i class="bi bi-shop"></i>
+    <p>No listings found.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

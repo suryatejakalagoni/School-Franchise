@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Add Staff{% endblock %}
+{% block breadcrumb %}Add Staff{% endblock %}
+
+{% block content %}
+<a href="{% url 'staff_list' %}" class="edu-back">
+  <i class="bi bi-arrow-left"></i> Back to Staff
+</a>
+
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Operations</div>
+  <h1>Add Staff Member</h1>
+</div>
+
+<div style="max-width: 640px;">
+  <div class="edu-card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>First Name</label>
+          <input type="text" name="first_name" placeholder="First name" required>
+        </div>
+        <div class="edu-form-group">
+          <label>Last Name</label>
+          <input type="text" name="last_name" placeholder="Last name" required>
+        </div>
+      </div>
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="staff@example.com">
+        </div>
+        <div class="edu-form-group">
+          <label>Phone</label>
+          <input type="text" name="phone" placeholder="Phone number">
+        </div>
+      </div>
+      <div class="edu-form-group">
+        <label>Campus</label>
+        <select name="campus" required>
+          <option value="">— Select Campus —</option>
+          {% for c in campuses %}
+          <option value="{{ c.pk }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="edu-form-group">
+        <label>Subjects</label>
+        <input type="text" name="subjects" placeholder="e.g. Physics, Chemistry">
+      </div>
+      <div class="edu-form-group">
+        <label>Qualification</label>
+        <input type="text" name="qualification" placeholder="e.g. M.Sc. B.Ed.">
+      </div>
+      <div class="edu-form-group">
+        <label>Joined Date</label>
+        <input type="date" name="joined_date">
+      </div>
+      <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 14px;">
+        <i class="bi bi-person-check"></i> Add Staff Member
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

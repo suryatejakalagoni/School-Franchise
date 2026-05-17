@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Join EduFranchise{% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg-page); padding: 20px;">
+    <div style="max-width: 800px; width: 100%;">
+        <div style="text-align: center; margin-bottom: 48px;">
+            <h1 style="font-family: 'Playfair Display', serif; font-size: 36px; color: var(--bg-card); margin-bottom: 12px;">Start Your Journey</h1>
+            <p style="color: var(--text-page); opacity: 0.7;">Select your role to begin registration</p>
+            <div style="width: 40px; height: 3px; background: var(--accent); margin: 16px auto;"></div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+            <div class="edu-card" style="text-align: center; padding: 40px;">
+                <i class="bi bi-shield-check" style="font-size: 48px; color: var(--accent); display: block; margin-bottom: 20px;"></i>
+                <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 16px; color: var(--ink);">Network Owner</h2>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 32px;">
+                    Register your school network, manage multiple campuses, and oversee entire operations.
+                </p>
+                <a href="{% url 'register_owner' %}" class="btn-primary" style="width: 100%; justify-content: center;">
+                    Register as Owner
+                </a>
+            </div>
+
+            <div class="edu-card" style="text-align: center; padding: 40px; opacity: 0.9;">
+                <i class="bi bi-person-badge" style="font-size: 48px; color: var(--text-muted); display: block; margin-bottom: 20px;"></i>
+                <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 16px; color: var(--ink);">Staff & Students</h2>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 32px;">
+                    Staff and Student accounts are created by Network Owners. Please contact your campus administrator.
+                </p>
+                <a href="{% url 'login' %}" class="btn-secondary" style="width: 100%; justify-content: center;">
+                    Already have an account? Login
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

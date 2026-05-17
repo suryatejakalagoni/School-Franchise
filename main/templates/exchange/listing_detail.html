@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% block title %}{{ listing.title }}{% endblock %}
+{% block breadcrumb %}Listing Detail{% endblock %}
+
+{% block content %}
+<a href="{% url 'listing_list' %}" class="edu-back">
+  <i class="bi bi-arrow-left"></i> Back to Listings
+</a>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;">
+  <!-- LEFT -->
+  <div>
+    <div class="edu-card" style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;
+        align-items:flex-start;margin-bottom:16px;">
+        <span class="badge {% if listing.listing_type == 'FOR_SALE' %}badge-gold{% else %}badge-blue{% endif %}">
+          {% if listing.listing_type == 'FOR_SALE' %}
+            For Sale{% else %}Seeking Acquisition{% endif %}
+        </span>
+        <span class="badge {% if listing.status == 'OPEN' %}badge-green{% else %}badge-muted{% endif %}">
+          {{ listing.status }}
+        </span>
+      </div>
+
+      <h1 style="font-family:'Playfair Display',serif;
+        font-size:28px;font-weight:700;color:#fff;
+        margin-bottom:8px;">{{ listing.title }}</h1>
+      <p style="color:var(--text-muted);font-size:13px;
+        margin-bottom:6px;">
+        {{ listing.seller.user.get_full_name|default:listing.seller.user.username }}
+        <br>{{ listing.campuses_included.count }} campus{{ listing.campuses_included.count|pluralize:"es" }} included
+      </p>
+      <p style="font-size:12px;color:var(--text-muted);">
+        Listed by <strong style="color:var(--accent);">
+          {{ listing.seller.user.get_full_name|default:"System" }}
+        </strong> · {{ listing.created_at|date:"d M Y" }}
+        · <i class="bi bi-eye"></i> {{ listing.views_count }} views
+      </p>
+
+      <div style="margin:24px 0;">
+        <div style="font-size:36px;font-weight:700;
+          color:var(--accent);
+          font-family:'Playfair Display',serif;">
+          ₹{{ listing.asking_price_inr|floatformat:0 }}
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);
+          letter-spacing:1px;text-transform:uppercase;">
+          Asking Price
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <div style="font-size:11px;font-weight:600;
+          color:var(--accent);letter-spacing:1.5px;
+          text-transform:uppercase;margin-bottom:12px;">
+          Network at a Glance
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);
+          gap:10px;">
+          {% for label, val in network_stats %}
+          <div style="background:var(--bg-card-alt);border-radius:8px;
+            padding:14px;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:#fff;">
+              {{ val }}
+            </div>
+            <div style="font-size:10px;color:var(--text-muted);
+              text-transform:uppercase;letter-spacing:1px;">
+              {{ label }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if listing.description %}
+      <div>
+        <div style="font-size:11px;font-weight:600;
+          color:var(--accent);letter-spacing:1.5px;
+          text-transform:uppercase;margin-bottom:10px;">
+          Description
+        </div>
+        <p style="color:var(--text-muted);font-size:13px;
+          line-height:1.7;">{{ listing.description }}</p>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if is_seller and received_offers %}
+    <div class="edu-card">
+      <div class="edu-card__title">
+        <i class="bi bi-inbox" style="color:var(--accent)"></i>
+        Offers Received ({{ received_offers.count }})
+      </div>
+      <table class="edu-table">
+        <thead>
+          <tr>
+            <th>Buyer</th><th>Amount</th>
+            <th>Message</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for offer in received_offers %}
+          <tr>
+            <td>
+              <div style="font-weight:500;color:#fff;">
+                {{ offer.buyer.user.get_full_name }}
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);">
+                {{ offer.buyer_campus.name|default:"—" }}
+              </div>
+            </td>
+            <td style="color:var(--accent);font-weight:700;">
+              ₹{{ offer.offer_amount_inr|floatformat:0 }}
+            </td>
+            <td style="font-size:12px;color:var(--text-muted);
+              max-width:150px;">
+              {{ offer.message|truncatechars:60|default:"—" }}
+            </td>
+            <td>
+              <span class="badge
+                {% if offer.status == 'PENDING' %}badge-yellow
+                {% elif offer.status == 'ACCEPTED' %}badge-green
+                {% else %}badge-red{% endif %}">
+                {{ offer.status }}
+              </span>
+            </td>
+            <td>
+              {% if offer.status == 'PENDING' %}
+              <div style="display:flex;gap:6px;">
+                <form method="post"
+                  action="{% url 'offer_respond' offer.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="accept">
+                  <button class="btn-success btn-sm" type="submit">
+                    Accept
+                  </button>
+                </form>
+                <form method="post"
+                  action="{% url 'offer_respond' offer.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="reject">
+                  <button class="btn-danger btn-sm" type="submit">
+                    Reject
+                  </button>
+                </form>
+              </div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- RIGHT -->
+  <div>
+    <div class="edu-card" style="margin-bottom:16px;">
+      <div class="edu-card__title">Make an Offer</div>
+      {% if is_seller %}
+        <p style="color:var(--text-muted);font-size:13px;">
+          This is your listing.
+        </p>
+        {% if listing.status == 'OPEN' %}
+        <form method="post" action="{% url 'listing_close' listing.pk %}"
+          style="margin-top:12px;">
+          {% csrf_token %}
+          <button type="submit" class="btn-danger"
+            style="width:100%;justify-content:center;">
+            <i class="bi bi-x-circle"></i> Close Listing
+          </button>
+        </form>
+        {% endif %}
+      {% elif can_make_offer %}
+        <form method="post" action="{% url 'offer_create' listing.pk %}">
+          {% csrf_token %}
+          <div class="edu-form-group">
+            <label>Your Offer (₹)</label>
+            <input type="number" name="offer_amount"
+              placeholder="Enter amount" min="1" required>
+          </div>
+          <div class="edu-form-group">
+            <label>Message (optional)</label>
+            <textarea name="message" rows="3"
+              placeholder="Introduce yourself or add context...">
+            </textarea>
+          </div>
+          <button type="submit" class="btn-primary"
+            style="width:100%;justify-content:center;">
+            <i class="bi bi-send"></i> Submit Offer
+          </button>
+        </form>
+      {% else %}
+        <div style="padding:16px;background:var(--bg-card-alt);
+          border-radius:8px;text-align:center;">
+          <i class="bi bi-building" style="font-size:24px;
+            color:var(--text-muted);display:block;
+            margin-bottom:8px;"></i>
+          <p style="color:var(--text-muted);font-size:13px;">
+            You need to be assigned to a campus to make offers.
+          </p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="edu-card">
+      <div class="edu-card__title">Your Offers</div>
+      {% if my_offers %}
+        {% for o in my_offers %}
+        <div style="padding:10px 0;
+          border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--accent);font-weight:700;">
+              ₹{{ o.offer_amount_inr|floatformat:0 }}
+            </span>
+            <span class="badge
+              {% if o.status == 'PENDING' %}badge-yellow
+              {% elif o.status == 'ACCEPTED' %}badge-green
+              {% else %}badge-red{% endif %}">
+              {{ o.status }}
+            </span>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);
+            margin-top:4px;">
+            {{ o.created_at|date:"d M Y" }}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:var(--text-muted);font-size:13px;">
+          No offers yet. Be the first to make an offer.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

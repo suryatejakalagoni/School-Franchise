@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}My Offers{% endblock %}
+{% block breadcrumb %}My Offers{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Franchise Exchange</div>
+  <h1>My Offers</h1>
+</div>
+
+<div class="edu-card">
+  {% if offers %}
+  <table class="edu-table">
+    <thead>
+      <tr>
+        <th>Listing</th><th>Amount</th>
+        <th>Status</th><th>Date</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in offers %}
+      <tr>
+        <td>
+          <a href="{% url 'listing_detail' o.listing.pk %}"
+            style="color:var(--accent);text-decoration:none;
+            font-weight:500;">
+            {{ o.listing.title }}
+          </a>
+        </td>
+        <td style="color:var(--accent);font-weight:700;">
+          ₹{{ o.offer_amount_inr|floatformat:0 }}
+        </td>
+        <td>
+          <span class="badge
+            {% if o.status == 'PENDING' %}badge-yellow
+            {% elif o.status == 'ACCEPTED' %}badge-green
+            {% elif o.status == 'WITHDRAWN' %}badge-muted
+            {% else %}badge-red{% endif %}">
+            {{ o.status }}
+          </span>
+        </td>
+        <td style="color:var(--text-muted);font-size:12px;">
+          {{ o.created_at|date:"d M Y" }}
+        </td>
+        <td>
+          {% if o.status == 'PENDING' %}
+          <form method="post" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="withdraw" value="{{ o.pk }}">
+            <button type="submit" class="btn-danger btn-sm">
+              Withdraw
+            </button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="edu-empty">
+    <i class="bi bi-tag"></i>
+    <p>No offers sent yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

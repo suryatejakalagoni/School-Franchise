@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block page_title %}Enroll Student{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+
+    <!-- ── Bulk Upload Card ──────────────────────────────────────── -->
+    <div class="card border-0 mb-4 shadow-sm"
+        style="background-color: #1a1f2b; border-radius: 15px; border: 1px dashed #3b82f6 !important;">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <h5 class="text-primary fw-bold mb-1">
+                        <i class="bi bi-file-earmark-excel me-2"></i>Bulk Student Enrollment
+                    </h5>
+                    <p class="text-secondary small mb-0">
+                        Upload an Excel sheet to enroll multiple students at once.
+                    </p>
+                </div>
+                <form method="POST" enctype="multipart/form-data" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="file" name="bulk_file" class="form-control bg-dark text-white border-secondary"
+                        style="width:260px;" accept=".xlsx,.xls,.csv" required>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold">Upload</button>
+                </form>
+            </div>
+            <p class="text-muted mt-2 mb-0" style="font-size:0.75rem;">
+                Required columns: <code>first_name, last_name, branch_id, date_of_birth, enrollment_date</code>
+                &nbsp;|&nbsp; Optional: <code>gender, phone, email, address, campus_id, status</code>
+            </p>
+        </div>
+    </div>
+
+    <div class="text-center mb-4">
+        <span class="badge bg-secondary px-3 py-2 rounded-pill opacity-50">OR ENTER MANUALLY BELOW</span>
+    </div>
+
+    <!-- ── Manual Enroll Card ───────────────────────────────────── -->
+    <div class="card border-0 shadow-lg" style="background-color:#1a1f2b; color:white; border-radius:20px;">
+        <div class="card-header border-bottom border-secondary border-opacity-10 p-4">
+            <h4 class="fw-bold mb-0">
+                <i class="bi bi-person-plus-fill me-2 text-primary"></i>
+                {% if student %}Edit Student Record{% else %}New Student Enrolment{% endif %}
+            </h4>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="card-body p-4">
+
+                {% if form.errors %}
+                <div class="alert alert-danger rounded-3 mb-4"
+                    style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Please fix the errors below before saving.
+                    <ul class="mb-0 mt-2 small">
+                        {% for field in form %}{% for error in field.errors %}
+                        <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                        {% endfor %}{% endfor %}
+                        {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- First Name -->
+                    <div class="col-md-6">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            {{ form.first_name.label }}
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                        <div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Last Name -->
+                    <div class="col-md-6">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            {{ form.last_name.label }}
+                        </label>
+                        {{ form.last_name }}
+                    </div>
+
+                    <!-- Date of Birth -->
+                    <div class="col-md-6">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            {{ form.date_of_birth.label }}
+                        </label>
+                        {{ form.date_of_birth }}
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="col-md-6">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            {{ form.gender.label }}
+                        </label>
+                        {{ form.gender }}
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="col-md-6">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            {{ form.phone.label }}
+                        </label>
+                        {{ form.phone }}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-md-6">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            {{ form.email.label }}
+                        </label>
+                        {{ form.email }}
+                    </div>
+
+                    <!-- Campus (scoped to requesting admin) -->
+                    {% if campuses %}
+                    <div class="col-md-6">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            Campus
+                        </label>
+                        <select name="campus_id" class="form-select"
+                            style="background-color:#0f172a;border:1px solid #334155;color:#fff;padding:12px 15px;border-radius:10px;width:100%;">
+                            {% for c in campuses %}
+                            <option value="{{ c.id }}" {% if student.campus_id==c.id %}selected{% endif %}>
+                                {{ c.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <!-- Branch -->
+                    <div class="col-md-6">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            {{ form.branch.label }}
+                        </label>
+                        {{ form.branch }}
+                    </div>
+
+                    <!-- Enrollment Date -->
+                    <div class="col-md-6">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            {{ form.enrollment_date.label }}
+                        </label>
+                        {{ form.enrollment_date }}
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-6">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            {{ form.status.label }}
+                        </label>
+                        {{ form.status }}
+                    </div>
+
+                    <!-- Address (full width) -->
+                    <div class="col-12">
+                        <label class="text-info-label text-info small fw-bold text-uppercase mb-2 d-block">
+                            {{ form.address.label }}
+                        </label>
+                        {{ form.address }}
+                    </div>
+
+                </div><!-- /row -->
+            </div><!-- /card-body -->
+
+            <div
+                class="card-footer border-top border-secondary border-opacity-10 p-4 d-flex justify-content-between align-items-center">
+                <a href="{% url 'student_list' %}" class="btn btn-outline-secondary rounded-3 px-4">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                </a>
+                <button type="submit" class="btn btn-primary px-5 py-2 fw-bold rounded-3">
+                    <i class="bi bi-floppy-fill me-2"></i>
+                    {% if student %}Update Record{% else %}Save Student{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

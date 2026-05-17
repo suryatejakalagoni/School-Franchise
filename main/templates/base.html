@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduCore — {% block title %}School Network Ops{% endblock %}</title>
+
+  <!-- §2 Typefaces -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+  <style>
+    /* ── §1 COLOR ──────────────────────────────────────────────────────── */
+    :root {
+      --paper: #F4F1EA;
+      --paper-deep: #EAE5D8;
+      --ink: #1A1815;
+      --ink-soft: #6B665C;
+      --ink-coral: #FF5C39;
+      --ink-coral-deep: #D94420;
+      --ink-blue: #2B4A7F;
+      --ink-blue-deep: #1E3560;
+      --rule: #1A1815;
+      --rule-soft: rgba(26, 24, 21, 0.15);
+      --warn: #B8860B;
+      --danger: var(--ink-coral-deep);
+    }
+
+    /* ── §2 TYPOGRAPHY ─────────────────────────────────────────────────── */
+    :root {
+      --font-display: 'Fraunces', 'Times New Roman', serif;
+      --font-ui: 'Inter Tight', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    /* ── §3 SPACING ────────────────────────────────────────────────────── */
+    :root {
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+      --space-16: 64px;
+      --space-24: 96px;
+      --space-32: 128px;
+    }
+
+    /* ── §3 LAYOUT GUTTERS ─────────────────────────────────────────────── */
+    :root {
+      --gutter-outer-left: var(--space-24);
+      --gutter-outer-right: var(--space-8);
+      --gutter-sidebar: 260px;
+      --gutter-topbar: 72px;
+    }
+
+    /* ── §4 RULES & SHAPES ─────────────────────────────────────────────── */
+    :root {
+      --rule-width: 1px;
+      --rule-width-heavy: 2px;
+      --radius: 0;
+      --radius-pill: 999px;
+    }
+
+    /* ── §5 ELEVATION ──────────────────────────────────────────────────── */
+    :root {
+      --shadow-lifted: 0 12px 32px -8px rgba(26, 24, 21, 0.18);
+    }
+
+    /* ── §6 MOTION ─────────────────────────────────────────────────────── */
+    :root {
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+      --dur-fast: 120ms;
+      --dur-med: 200ms;
+    }
+
+    /* ── BASE RESET ────────────────────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ── §9 BODY + GRID-PAPER TEXTURE ──────────────────────────────────── */
+    body {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(var(--rule-soft) 1px, transparent 1px),
+        linear-gradient(90deg, var(--rule-soft) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: -1px -1px;
+      min-height: 100vh;
+    }
+
+    /* ── §8 LAYOUT SHELL ───────────────────────────────────────────────── */
+    .edu-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--gutter-sidebar);
+      height: 100vh;
+      background: var(--paper-deep);
+      border-right: var(--rule-width) solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .edu-sidebar__logo {
+      padding: var(--space-8) var(--space-6) var(--space-6);
+      border-bottom: var(--rule-width) solid var(--rule);
+    }
+
+    .edu-sidebar__wordmark {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variation-settings: "opsz" 24;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .edu-sidebar__wordmark span {
+      color: var(--ink-coral);
+    }
+
+    .edu-sidebar__tagline {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--ink-soft);
+      margin-top: var(--space-2);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .edu-nav {
+      flex: 1;
+      padding: var(--space-6) 0;
+    }
+
+    .edu-nav__section {
+      margin-bottom: var(--space-4);
+    }
+
+    .edu-nav__label {
+      font-family: var(--font-ui);
+      font-size: 0.625rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      padding: var(--space-3) var(--space-6) var(--space-2);
+    }
+
+    .edu-nav__item {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .edu-nav__link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex: 1;
+      padding: var(--space-3) var(--space-6);
+      font-family: var(--font-ui);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+    }
+
+    .edu-nav__link:hover {
+      color: var(--ink);
+      background: var(--paper-deep);
+    }
+
+    .edu-nav__link.is-active {
+      color: var(--ink-coral);
+      border-left-color: var(--ink-coral);
+      background: var(--paper-deep);
+    }
+
+    .edu-nav__link i {
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .edu-nav__add {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 var(--space-4);
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color var(--dur-fast) var(--ease);
+    }
+
+    .edu-nav__add:hover {
+      color: var(--ink-coral);
+    }
+
+    .edu-sidebar__bottom {
+      padding: var(--space-4) var(--space-6) var(--space-6);
+      border-top: var(--rule-width) solid var(--rule-soft);
+    }
+
+    .edu-signout {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      background: transparent;
+      border: var(--rule-width) solid var(--ink);
+      color: var(--ink-soft);
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+    }
+
+    .edu-signout:hover {
+      color: var(--ink-coral-deep);
+      border-color: var(--ink-coral-deep);
+    }
+
+    .edu-main {
+      margin-left: var(--gutter-sidebar);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .edu-topbar {
+      height: var(--gutter-topbar);
+      padding: 0 var(--gutter-outer-right) 0 var(--gutter-outer-left);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--paper);
+      border-bottom: var(--rule-width) solid var(--rule);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .edu-topbar__running-head {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-variant-caps: all-small-caps;
+      letter-spacing: 0.15em;
+      color: var(--ink-soft);
+    }
+
+    .edu-topbar__running-head span {
+      color: var(--ink-coral);
+    }
+
+    .edu-topbar__right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+    }
+
+    .edu-topbar__icon-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color var(--dur-fast) var(--ease);
+    }
+
+    .edu-topbar__icon-link:hover {
+      color: var(--ink);
+    }
+
+    .edu-topbar__icon-link i {
+      font-size: 15px;
+    }
+
+    .edu-topbar__user {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      border-left: var(--rule-width) solid var(--rule-soft);
+      padding-left: var(--space-6);
+    }
+
+    .edu-topbar__avatar {
+      width: 32px;
+      height: 32px;
+      border: var(--rule-width) solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .edu-topbar__username {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-soft);
+    }
+
+    .edu-content {
+      flex: 1;
+      padding: var(--space-12) var(--gutter-outer-right) var(--space-12) var(--gutter-outer-left);
+    }
+
+    .edu-footer {
+      padding: var(--space-4) var(--gutter-outer-right) var(--space-4) var(--gutter-outer-left);
+      border-top: var(--rule-width) solid var(--rule-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .edu-footer span {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── PAGE NUMBER STAMP (§8) ────────────────────────────────────────── */
+    .page-stamp {
+      position: fixed;
+      bottom: var(--space-6);
+      right: var(--space-8);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--ink-soft);
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    /* ── §6 BUTTONS ────────────────────────────────────────────────────── */
+    .btn-primary {
+      position: relative;
+      background: var(--paper);
+      color: var(--ink);
+      border: var(--rule-width-heavy) solid var(--ink);
+      padding: var(--space-3) var(--space-8);
+      font-family: var(--font-ui);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      overflow: hidden;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      transition: color var(--dur-med) var(--ease);
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--ink-coral);
+      transform: translateX(-101%);
+      transition: transform var(--dur-med) var(--ease);
+      z-index: 0;
+    }
+
+    .btn-primary>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-primary span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-primary i {
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-primary:hover {
+      color: var(--paper);
+    }
+
+    .btn-primary:hover::before {
+      transform: translateX(0);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      border: var(--rule-width) solid var(--ink);
+      padding: var(--space-3) var(--space-6);
+      font-family: var(--font-ui);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      transition: background var(--dur-fast) var(--ease);
+    }
+
+    .btn-secondary:hover {
+      background: var(--paper-deep);
+    }
+
+    .btn-danger {
+      background: var(--ink-coral-deep);
+      color: var(--paper);
+      border: none;
+      padding: var(--space-3) var(--space-6);
+      font-family: var(--font-ui);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      transition: background var(--dur-fast) var(--ease);
+    }
+
+    .btn-danger:hover {
+      background: var(--ink-coral);
+    }
+
+    .btn-success {
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      padding: var(--space-3) var(--space-6);
+      font-family: var(--font-ui);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .btn-sm {
+      padding: var(--space-2) var(--space-4);
+      font-size: 0.75rem;
+    }
+
+    /* ── §7 COMPONENT PRIMITIVES ───────────────────────────────────────── */
+
+    /* 7.1 Page header */
+    .page-header {
+      margin-bottom: var(--space-12);
+    }
+
+    .page-header__title-row {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-6);
+      margin: var(--space-4) 0 var(--space-3);
+    }
+
+    .page-number {
+      color: var(--ink-coral);
+      line-height: 1;
+    }
+
+    .page-title {
+      color: var(--ink);
+    }
+
+    /* backward-compat page header */
+    .edu-page-header {
+      margin-bottom: var(--space-8);
+    }
+
+    .edu-page-header__sub {
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-coral);
+      margin-bottom: var(--space-2);
+    }
+
+    .edu-page-header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 400;
+      font-variation-settings: "opsz" 72;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    /* 7.2 Data card */
+    .card {
+      background: var(--paper);
+      border: var(--rule-width) solid var(--ink);
+      padding: var(--space-6) var(--space-6) var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .card__figure {
+      color: var(--ink-coral);
+    }
+
+    /* backward-compat edu-card / edu-stat */
+    .edu-card {
+      background: var(--paper);
+      border: var(--rule-width) solid var(--ink);
+      padding: var(--space-6) var(--space-6) var(--space-4);
+      color: var(--ink);
+    }
+
+    .edu-card__title {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: var(--space-4);
+    }
+
+    .edu-stat {
+      background: var(--paper);
+      border: var(--rule-width) solid var(--ink);
+      padding: var(--space-6) var(--space-6) var(--space-4);
+    }
+
+    .edu-stat__number {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 400;
+      font-variation-settings: "opsz" 72;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--ink-coral);
+    }
+
+    .edu-stat__label {
+      font-family: var(--font-ui);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-top: var(--space-2);
+    }
+
+    /* 7.3 Data table */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    .table th {
+      font-family: var(--font-ui);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      text-align: left;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: var(--rule-width-heavy) solid var(--ink);
+      color: var(--ink);
+    }
+
+    .table td {
+      padding: var(--space-4);
+      border-bottom: var(--rule-width) solid var(--rule-soft);
+      color: var(--ink);
+      vertical-align: top;
+    }
+
+    .table tr:hover td {
+      background: var(--paper-deep);
+    }
+
+    .table td.is-text {
+      font-family: var(--font-display);
+    }
+
+    .table td.is-num {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* backward-compat edu-table */
+    .edu-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .edu-table th {
+      font-family: var(--font-ui);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      text-align: left;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: var(--rule-width-heavy) solid var(--ink);
+      color: var(--ink);
+      background: var(--paper-deep);
+    }
+
+    .edu-table td {
+      padding: var(--space-4);
+      border-bottom: var(--rule-width) solid var(--rule-soft);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      vertical-align: top;
+    }
+
+    .edu-table tr:hover td {
+      background: var(--paper-deep);
+    }
+
+    /* 7.4 Form fields */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+    }
+
+    .field__label {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .field__input {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      background: transparent;
+      border: none;
+      border-bottom: var(--rule-width-heavy) solid var(--ink);
+      padding: var(--space-2) 0;
+      color: var(--ink);
+      outline: none;
+      width: 100%;
+    }
+
+    .field__input:focus {
+      border-bottom-color: var(--ink-coral);
+    }
+
+    .field__hint {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--ink-soft);
+    }
+
+    /* backward-compat edu-form-group */
+    .edu-form-group {
+      margin-bottom: var(--space-6);
+    }
+
+    .edu-form-group label {
+      display: block;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: var(--space-2);
+    }
+
+    .edu-form-group input,
+    .edu-form-group select,
+    .edu-form-group textarea {
+      width: 100%;
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      background: transparent;
+      border: none;
+      border-bottom: var(--rule-width-heavy) solid var(--ink);
+      padding: var(--space-2) 0;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .edu-form-group input:focus,
+    .edu-form-group select:focus,
+    .edu-form-group textarea:focus {
+      border-bottom-color: var(--ink-coral);
+    }
+
+    .edu-form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .edu-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-8);
+    }
+
+    /* 7.5 Status pills */
+    .pill {
+      display: inline-block;
+      padding: 2px var(--space-3);
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--rule-width) solid var(--ink);
+    }
+
+    .pill--active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .pill--pending {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .pill--accent {
+      background: var(--ink-coral);
+      color: var(--paper);
+      border-color: var(--ink-coral);
+    }
+
+    .pill--warn {
+      background: var(--paper);
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+
+    .pill--info {
+      background: var(--paper);
+      color: var(--ink-blue);
+      border-color: var(--ink-blue);
+    }
+
+    /* backward-compat badge */
+    .badge {
+      display: inline-block;
+      padding: 2px var(--space-3);
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--rule-width) solid var(--ink);
+    }
+
+    .badge-green {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .badge-red {
+      background: var(--paper);
+      color: var(--ink-coral-deep);
+      border-color: var(--ink-coral-deep);
+    }
+
+    .badge-yellow {
+      background: var(--paper);
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+
+    .badge-blue {
+      background: var(--paper);
+      color: var(--ink-blue);
+      border-color: var(--ink-blue);
+    }
+
+    .badge-gold {
+      background: var(--ink-coral);
+      color: var(--paper);
+      border-color: var(--ink-coral);
+    }
+
+    .badge-muted {
+      background: var(--paper);
+      color: var(--ink-soft);
+      border-color: var(--rule-soft);
+    }
+
+    /* ── TYPOGRAPHY UTILITIES ───────────────────────────────────────────── */
+    .display-xl {
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 10vw, 8rem);
+      font-weight: 300;
+      font-variation-settings: "opsz" 144, "SOFT" 0;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+    }
+
+    .display-lg {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 400;
+      font-variation-settings: "opsz" 72;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .display-md {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 500;
+      font-variation-settings: "opsz" 24;
+      line-height: 1.1;
+    }
+
+    .body-text {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .ui-label {
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .meta {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--ink-soft);
+    }
+
+    .running-head {
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-variant-caps: all-small-caps;
+      letter-spacing: 0.15em;
+      color: var(--ink-soft);
+    }
+
+    /* ── RULES ──────────────────────────────────────────────────────────── */
+    .rule {
+      border: none;
+      border-top: var(--rule-width) solid var(--ink);
+      margin: 0;
+    }
+
+    .rule-soft {
+      border: none;
+      border-top: var(--rule-width) solid var(--rule-soft);
+      margin: 0;
+    }
+
+    .rule-heavy {
+      border: none;
+      border-top: var(--rule-width-heavy) solid var(--ink);
+      margin: 0;
+    }
+
+    /* ── LAYOUT HELPERS ─────────────────────────────────────────────────── */
+    .edu-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+
+    .edu-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+    }
+
+    .edu-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+    }
+
+    /* ── MESSAGES ───────────────────────────────────────────────────────── */
+    .edu-messages {
+      position: fixed;
+      top: var(--space-6);
+      right: var(--space-6);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      max-width: 360px;
+    }
+
+    .edu-message {
+      background: var(--paper);
+      border: var(--rule-width) solid var(--ink);
+      border-left: var(--rule-width-heavy) solid var(--ink);
+      padding: var(--space-4) var(--space-6);
+      font-family: var(--font-ui);
+      font-size: 0.8125rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .edu-message.success {
+      border-left-color: var(--ink);
+    }
+
+    .edu-message.error {
+      border-left-color: var(--ink-coral-deep);
+    }
+
+    .edu-message.info {
+      border-left-color: var(--ink-blue);
+    }
+
+    .edu-message.warning {
+      border-left-color: var(--warn);
+    }
+
+    /* ── MISC HELPERS ───────────────────────────────────────────────────── */
+    .edu-back {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-family: var(--font-ui);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-6);
+      transition: color var(--dur-fast) var(--ease);
+    }
+
+    .edu-back:hover {
+      color: var(--ink-coral);
+    }
+
+    .edu-empty {
+      text-align: center;
+      padding: var(--space-16) var(--space-8);
+      color: var(--ink-soft);
+    }
+
+    .edu-empty i {
+      font-size: 32px;
+      margin-bottom: var(--space-4);
+      display: block;
+    }
+
+    .edu-empty p {
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+    }
+
+    .edu-avatar {
+      width: 56px;
+      height: 56px;
+      border: var(--rule-width) solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .edu-avatar-sm {
+      width: 36px;
+      height: 36px;
+      border: var(--rule-width) solid var(--ink);
+      background: var(--paper-deep);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    /* Page load: instant render. No fade-ins. This is intentional. */
+
+    .password-wrapper { position: relative; }
+    .password-wrapper input { padding-right: 2.5rem; width: 100%; }
+    .password-toggle {
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .password-toggle:hover { color: var(--accent); }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+  {% if user.is_authenticated %}
+  <aside class="edu-sidebar">
+    <div class="edu-sidebar__logo">
+      <p class="edu-sidebar__wordmark">Edu<span>Core</span></p>
+      <p class="edu-sidebar__tagline">School Network Ops</p>
+    </div>
+
+    <nav class="edu-nav">
+      {% with role=request.user.profile.role %}
+      {% if role == 'STAFF' %}
+      <div class="edu-nav__section">
+        <p class="edu-nav__label">Teacher Tools</p>
+        <div class="edu-nav__item">
+          <a href="{% url 'teacher_dashboard' %}"
+            class="edu-nav__link {% if 'teacher' in request.path and 'student' not in request.path and 'attendance' not in request.path and 'grade' not in request.path and 'broadcast' not in request.path %}is-active{% endif %}">
+            <i class="bi bi-grid"></i> Dashboard
+          </a>
+        </div>
+        <div class="edu-nav__item">
+          <a href="{% url 'teacher_students' %}"
+            class="edu-nav__link {% if 'teacher/students' in request.path %}is-active{% endif %}">
+            <i class="bi bi-people"></i> My Students
+          </a>
+        </div>
+        <div class="edu-nav__item">
+          <a href="{% url 'teacher_broadcasts' %}"
+            class="edu-nav__link {% if 'broadcasts' in request.path %}is-active{% endif %}">
+            <i class="bi bi-bell"></i> Broadcasts
+          </a>
+        </div>
+      </div>
+
+      {% elif role == 'STUDENT' %}
+      <div class="edu-nav__section">
+        <p class="edu-nav__label">My Account</p>
+        <div class="edu-nav__item">
+          <a href="{% url 'student_dashboard' %}" class="edu-nav__link is-active">
+            <i class="bi bi-grid"></i> Dashboard
+          </a>
+        </div>
+      </div>
+
+      {% else %}
+      <div class="edu-nav__section">
+        <p class="edu-nav__label">Operations</p>
+        <div class="edu-nav__item">
+          <a href="{% url 'dashboard' %}"
+            class="edu-nav__link {% if request.path == '/auth/dashboard/' %}is-active{% endif %}">
+            <i class="bi bi-grid"></i> Dashboard
+          </a>
+        </div>
+
+        <div class="edu-nav__item">
+          <a href="{% url 'campus_list' %}"
+            class="edu-nav__link {% if 'campuses' in request.path %}is-active{% endif %}">
+            <i class="bi bi-building"></i> Campuses
+          </a>
+        </div>
+
+        <div class="edu-nav__item">
+          <a href="{% url 'student_list' %}"
+            class="edu-nav__link {% if 'students' in request.path and 'dashboard' not in request.path %}is-active{% endif %}">
+            <i class="bi bi-mortarboard"></i> Students
+          </a>
+          <a href="{% url 'student_create' %}" class="edu-nav__add" title="Add Student">
+            <i class="bi bi-plus-circle"></i>
+          </a>
+        </div>
+        <div class="edu-nav__item">
+          <a href="{% url 'staff_list' %}"
+            class="edu-nav__link {% if 'staff' in request.path and 'teacher' not in request.path %}is-active{% endif %}">
+            <i class="bi bi-person-badge"></i> Staff
+          </a>
+          <a href="{% url 'admin_create_user' %}" class="edu-nav__add" title="Add Staff">
+            <i class="bi bi-plus-circle"></i>
+          </a>
+        </div>
+        <div class="edu-nav__item">
+          <a href="{% url 'fee_dashboard' %}" class="edu-nav__link {% if 'fee-collection' in request.path %}is-active{% endif %}">
+            <i class="bi bi-wallet2"></i> Fee Collection
+          </a>
+        </div>
+        {% if role == 'SUPERADMIN' or role == 'OWNER' or request.user.is_superuser %}
+        <div class="edu-nav__item">
+          <a href="{% url 'record_payment' %}" class="edu-nav__link {% if 'fees/record' in request.path %}is-active{% endif %}">
+            <i class="bi bi-plus-circle"></i> Record Payment
+          </a>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="edu-nav__section">
+        <p class="edu-nav__label">Administration</p>
+        <div class="edu-nav__item">
+          <a href="{% url 'admin_create_user' %}"
+            class="edu-nav__link {% if 'create-user' in request.path %}is-active{% endif %}">
+            <i class="bi bi-person-plus"></i> Create User
+          </a>
+        </div>
+        <div class="edu-nav__item">
+          <a href="{% url 'broadcast' %}"
+            class="edu-nav__link {% if 'broadcast' in request.path %}is-active{% endif %}">
+            <i class="bi bi-megaphone"></i> Broadcasts
+          </a>
+        </div>
+      </div>
+
+      <div class="edu-nav__section">
+        <p class="edu-nav__label">Franchise Exchange</p>
+        <div class="edu-nav__item">
+          <a href="{% url 'exchange_home' %}"
+            class="edu-nav__link {% if request.path == '/marketplace/exchange/' %}is-active{% endif %}">
+            <i class="bi bi-shop"></i> Exchange Home
+          </a>
+        </div>
+        <div class="edu-nav__item">
+          <a href="{% url 'listing_list' %}"
+            class="edu-nav__link {% if 'listings' in request.path and 'new' not in request.path and request.path != '/marketplace/exchange/' %}is-active{% endif %}">
+            <i class="bi bi-list-ul"></i> Browse Listings
+          </a>
+        </div>
+        <div class="edu-nav__item">
+          <a href="{% url 'my_offers' %}"
+            class="edu-nav__link {% if 'offers' in request.path and 'received' not in request.path %}is-active{% endif %}">
+            <i class="bi bi-tag"></i> My Offers
+          </a>
+        </div>
+        <div class="edu-nav__item">
+          <a href="{% url 'received_offers' %}"
+            class="edu-nav__link {% if 'received' in request.path %}is-active{% endif %}">
+            <i class="bi bi-inbox"></i> Offers Received
+          </a>
+        </div>
+        <div class="edu-nav__item">
+          <a href="{% url 'listing_create' %}" class="edu-nav__link {% if 'new' in request.path %}is-active{% endif %}">
+            <i class="bi bi-plus-square"></i> New Listing
+          </a>
+        </div>
+      </div>
+      {% endif %}
+
+      {% endwith %}
+    </nav>
+
+    <div class="edu-sidebar__bottom">
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="edu-signout">
+          <i class="bi bi-box-arrow-left"></i> Sign Out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="edu-main">
+    <header class="edu-topbar">
+      <p class="edu-topbar__running-head">
+        EduCore — <span>{% block breadcrumb %}Dashboard{% endblock %}</span>
+      </p>
+      <div class="edu-topbar__right">
+        <a href="{% url 'broadcast' %}" class="edu-topbar__icon-link">
+          <i class="bi bi-megaphone"></i> Broadcasts
+        </a>
+        <div class="edu-topbar__user">
+          <div class="edu-topbar__avatar">{{ request.user.username|first|upper }}</div>
+          <span class="edu-topbar__username">{{ request.user.username }}</span>
+        </div>
+      </div>
+    </header>
+
+    {% endif %}
+
+    {% if messages %}
+    <div class="edu-messages" id="edu-messages">
+      {% for message in messages %}
+      <div class="edu-message {{ message.tags }}">
+        {% if message.tags == 'success' %}<i class="bi bi-check-circle"></i>
+        {% elif message.tags == 'error' %}<i class="bi bi-x-circle"></i>
+        {% else %}<i class="bi bi-info-circle"></i>{% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="edu-content">
+      {% block content %}{% endblock %}
+    </div>
+
+    {% if user.is_authenticated %}
+    <footer class="edu-footer">
+      <span>EduCore · Est. 2026</span>
+      <span>Published daily for school networks</span>
+    </footer>
+  </div>
+  {% endif %}
+
+  <span class="page-stamp">p. {% block page_number %}—{% endblock %}</span>
+
+  <script>
+    setTimeout(() => {
+      const msgs = document.getElementById('edu-messages');
+      if (msgs) { msgs.style.opacity = '0'; setTimeout(() => msgs.remove(), 500); }
+    }, 4000);
+  </script>
+  <script>
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('.password-toggle');
+      if (!btn) return;
+      const input = document.getElementById(btn.dataset.target);
+      if (!input) return;
+      const isPwd = input.type === 'password';
+      input.type = isPwd ? 'text' : 'password';
+      btn.querySelector('i').className = isPwd ? 'bi bi-eye-slash' : 'bi bi-eye';
+      btn.setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

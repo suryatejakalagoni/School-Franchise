@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}System Broadcasts{% endblock %}
+{% block breadcrumb %}Broadcasts{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Communications</div>
+  <h1>System Broadcasts</h1>
+</div>
+
+<div class="edu-grid-2">
+    <div class="edu-card">
+        <div class="edu-card__title">
+            <i class="bi bi-megaphone" style="color:var(--accent)"></i>
+            New Broadcast Alert
+        </div>
+        <form method="post" id="broadcast-form">
+            {% csrf_token %}
+            <div class="edu-form-group">
+                <label>Title</label>
+                <input type="text" name="title" placeholder="Urgent: Campus Maintenance" required>
+            </div>
+
+            {% if user.profile.role == 'SUPERADMIN' or user.is_superuser %}
+            <div class="edu-form-group">
+                <label>Scope</label>
+                <div style="display:flex; gap:16px; padding:8px 0;">
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; text-transform:none; letter-spacing:0; font-weight:400;">
+                        <input type="radio" name="scope" value="specific" checked
+                          onchange="document.getElementById('campus-row').style.display='block'"
+                          style="width:auto; background:transparent; border:none;">
+                        Specific Campus
+                    </label>
+                    <label style="display:flex; align-items:center; gap:6px; cursor:pointer; text-transform:none; letter-spacing:0; font-weight:400;">
+                        <input type="radio" name="scope" value="all"
+                          onchange="document.getElementById('campus-row').style.display='none'"
+                          style="width:auto; background:transparent; border:none;">
+                        All Campuses (System-Wide)
+                    </label>
+                </div>
+            </div>
+            {% else %}
+            <input type="hidden" name="scope" value="specific">
+            {% endif %}
+
+            <div class="edu-form-group" id="campus-row">
+                <label>Target Campus</label>
+                <select name="campus">
+                    <option value="">— Select Campus —</option>
+                    {% for c in campuses %}
+                    <option value="{{ c.pk }}">{{ c.name }} ({{ c.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="edu-form-group">
+                <label>Message Content</label>
+                <textarea name="message" rows="5" placeholder="Enter the announcement details..." required></textarea>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                <i class="bi bi-send"></i> Dispatch Broadcast
+            </button>
+        </form>
+    </div>
+
+    <div class="edu-card">
+        <div class="edu-card__title">Recent History</div>
+        {% if history %}
+            {% for b in history %}
+            <div style="padding: 16px; background: var(--bg-card-alt); border-radius: 8px; margin-bottom: 12px; border-left: 3px solid var(--accent);">
+                <div style="font-weight: 600; color: var(--ink); margin-bottom: 4px;">{{ b.title }}</div>
+                <div style="font-size: 11px; color: var(--accent); margin-bottom: 8px;">
+                    TO: {% if b.campus %}{{ b.campus.name|upper }}{% else %}ALL CAMPUSES{% endif %} &middot; {{ b.created_at|date:"d M Y, H:i" }}
+                </div>
+                <div style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">
+                    {{ b.body|truncatechars:150 }}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="edu-empty">
+            <i class="bi bi-clock-history"></i>
+            <p>No broadcast history found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

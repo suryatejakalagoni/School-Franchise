@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Update Staff{% endblock %}
+{% block breadcrumb %}Update Staff{% endblock %}
+
+{% block content %}
+<a href="{% url 'staff_detail' staff.pk %}" class="edu-back">
+  <i class="bi bi-arrow-left"></i> Back to Profile
+</a>
+
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Administration</div>
+  <h1>Edit Staff Profile</h1>
+</div>
+
+<div style="max-width: 640px;">
+  <div class="edu-card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>First Name</label>
+          <input type="text" name="first_name" value="{{ staff.user.first_name }}" required>
+        </div>
+        <div class="edu-form-group">
+          <label>Last Name</label>
+          <input type="text" name="last_name" value="{{ staff.user.last_name }}" required>
+        </div>
+      </div>
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>Email</label>
+          <input type="email" name="email" value="{{ staff.user.email|default:'' }}">
+        </div>
+      </div>
+      <div class="edu-form-group">
+        <label>Campus</label>
+        <select name="campus" required>
+          {% for c in campuses %}
+          <option value="{{ c.pk }}" {% if c.pk == staff.campus_id %}selected{% endif %}>
+            {{ c.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="edu-form-group">
+        <label>Subjects</label>
+        <input type="text" name="subjects" value="{{ staff.subjects|default:'' }}">
+      </div>
+      <div class="edu-form-group">
+        <label>Designation / Qualification</label>
+        <input type="text" name="qualification" value="{{ staff.designation|default:'' }}">
+      </div>
+      <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 14px;">
+        <i class="bi bi-save"></i> Save Changes
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

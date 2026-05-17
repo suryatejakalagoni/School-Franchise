@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Teacher Tools</div>
+  <h1>{{ staff.user.get_full_name|default:staff.user.username }}</h1>
+  <p style="font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-soft); margin-top: var(--space-2);">
+    @{{ staff.user.username }}
+  </p>
+</div>
+
+{% if staff %}
+<div class="edu-stats" style="margin-bottom: var(--space-6);">
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ assigned_count }}</div>
+    <div class="edu-stat__label">Assigned Students</div>
+  </div>
+</div>
+
+<div class="edu-grid-2" style="margin-bottom: var(--space-6);">
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-person-badge" style="color: var(--ink-coral);"></i>
+      Employment
+    </div>
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr>
+        <td class="dash-label">Campus</td>
+        <td class="dash-value">{{ staff.campus.name|default:"—" }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Designation</td>
+        <td class="dash-value">{{ staff.designation|default:"—" }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Subjects</td>
+        <td class="dash-value">{{ staff.subjects|default:"—" }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Joined</td>
+        <td class="dash-value">{{ staff.joined_at|date:"M Y"|default:"—" }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-person" style="color: var(--ink-coral);"></i>
+      Contact
+    </div>
+    <table style="width: 100%; border-collapse: collapse;">
+      <tr>
+        <td class="dash-label">Full Name</td>
+        <td class="dash-value">{{ staff.user.get_full_name|default:"—" }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Username</td>
+        <td class="dash-value">@{{ staff.user.username }}</td>
+      </tr>
+      <tr>
+        <td class="dash-label">Email</td>
+        <td class="dash-value">{{ staff.user.email|default:"—" }}</td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+{% else %}
+<div class="edu-card">
+  <div class="edu-empty">
+    <i class="bi bi-person-x"></i>
+    <p>No staff profile found.</p>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  .dash-label {
+    font-family: var(--font-ui);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    white-space: nowrap;
+    width: 40%;
+  }
+  .dash-value {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--ink);
+    padding: var(--space-2) 0;
+  }
+</style>
+{% endblock %}

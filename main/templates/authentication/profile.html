@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block breadcrumb %}User Profile{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Account Settings</div>
+  <h1>Personal Profile</h1>
+</div>
+
+<div style="max-width: 800px;">
+    <div class="edu-grid-2" style="grid-template-columns: 280px 1fr; gap: 24px;">
+        <!-- Avatar Side -->
+        <div style="text-align: center;">
+            <div class="edu-card" style="padding: 40px 20px;">
+                <div class="edu-avatar" style="width: 100px; height: 100px; font-size: 40px; margin: 0 auto 20px;">
+                    {{ request.user.username|first|upper }}
+                </div>
+                <h3 style="font-family: 'Playfair Display', serif; color: var(--ink); margin-bottom: 8px;">{{ request.user.get_full_name|default:request.user.username }}</h3>
+                <span class="badge badge-gold" style="margin-bottom: 24px;">{{ user.userprofile.role }}</span>
+                
+                <div style="text-align: left; font-size: 12px; color: var(--text-muted);">
+                    <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+                        <i class="bi bi-envelope" style="color: var(--accent);"></i>
+                        <span>{{ request.user.email|default:"No email set" }}</span>
+                    </div>
+                    <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
+                        <i class="bi bi-calendar-event" style="color: var(--accent);"></i>
+                        <span>Joined {{ request.user.date_joined|date:"M Y" }}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="bi bi-shield-lock" style="color: var(--accent);"></i>
+                        <span>Last Login: {{ request.user.last_login|date:"d M, H:i" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Side -->
+        <div class="edu-card">
+            <div class="edu-card__title">Security & Preferences</div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="edu-form-group">
+                    <label>First Name</label>
+                    <input type="text" name="first_name" value="{{ request.user.first_name }}">
+                </div>
+                <div class="edu-form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" value="{{ request.user.last_name }}">
+                </div>
+                <div class="edu-form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" value="{{ request.user.email }}">
+                </div>
+                <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border);">
+                    <div style="font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 16px;">Change Password</div>
+                    <div class="edu-form-group">
+                        <label>New Password</label>
+                        <input type="password" name="new_password" placeholder="Leave blank to keep current">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 16px; width: 100%; justify-content: center;">
+                    <i class="bi bi-save"></i> Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

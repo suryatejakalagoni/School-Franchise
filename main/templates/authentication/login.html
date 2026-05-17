@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<div style="min-height:100vh;background:var(--bg-page);
+  display:flex;align-items:center;justify-content:center;">
+  <div style="width:100%;max-width:420px;padding:24px;">
+
+    <div style="text-align:center;margin-bottom:32px;">
+      <h1 style="font-family:'Playfair Display',serif;
+        font-size:32px;font-weight:700;color:var(--bg-card);">
+        EduFranchise
+      </h1>
+      <div style="width:40px;height:3px;background:var(--accent);
+        margin:10px auto;"></div>
+      <p style="font-size:11px;font-weight:600;
+        letter-spacing:2px;text-transform:uppercase;
+        color:#9a8c78;">School Network Ops</p>
+    </div>
+
+    <div class="edu-card">
+      <div class="edu-card__title" style="text-align:center;
+        margin-bottom:24px;">Sign In to Your Account</div>
+
+      {% if messages %}
+        {% for message in messages %}
+        <div class="edu-message {{ message.tags }}"
+          style="margin-bottom:16px;border-radius:8px;">
+          {{ message }}
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="edu-form-group">
+          <label>Username</label>
+          <input type="text" name="username" 
+            placeholder="Enter your username" required autofocus>
+        </div>
+        <div class="edu-form-group">
+        <label>Password</label>
+        <div class="password-wrapper">
+          <input type="password" name="password" id="id_password" placeholder="••••••••" required>
+          <button type="button" class="password-toggle" data-target="id_password" aria-label="Show password">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+        <button type="submit" class="btn-primary" 
+          style="width:100%;justify-content:center;
+          padding:13px;font-size:14px;margin-top:8px;">
+          Sign In
+        </button>
+      </form>
+    </div>
+
+    <p style="text-align:center;margin-top:20px;
+      font-size:12px;color:#9a8c78;">
+      New school network? 
+      <a href="{% url 'register_owner' %}" 
+        style="color:var(--accent);font-weight:600;
+        text-decoration:none;">Register as Owner</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}System Analytics{% endblock %}
+{% block breadcrumb %}Analytics{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Intelligence</div>
+  <h1>Network Analytics</h1>
+</div>
+
+<div class="edu-stats">
+    <div class="edu-stat">
+        <div class="edu-stat__number">{{ total_students }}</div>
+        <div class="edu-stat__label">Total Enrollment</div>
+    </div>
+    <div class="edu-stat">
+        <div class="edu-stat__number">{{ avg_attendance }}%</div>
+        <div class="edu-stat__label">Avg Attendance</div>
+    </div>
+    <div class="edu-stat">
+        <div class="edu-stat__number">₹{{ total_revenue|floatformat:0 }}</div>
+        <div class="edu-stat__label">Total Revenue</div>
+    </div>
+    <div class="edu-stat">
+        <div class="edu-stat__number">{{ active_listings }}</div>
+        <div class="edu-stat__label">Marketplace Activity</div>
+    </div>
+</div>
+
+<div class="edu-grid-2" style="margin-bottom: 24px;">
+    <div class="edu-card">
+        <div class="edu-card__title">Enrollment Trends by Campus</div>
+        {% if campus_data %}
+        <table class="edu-table">
+            <thead>
+                <tr><th>Campus</th><th>Students</th><th>Staff</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for data in campus_data %}
+                <tr>
+                    <td style="font-weight: 600; color: var(--ink);">{{ data.name }}</td>
+                    <td>{{ data.student_count }}</td>
+                    <td>{{ data.staff_count }}</td>
+                    <td><span class="badge badge-green">Operational</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="edu-empty">
+            <i class="bi bi-bar-chart"></i>
+            <p>Insufficient data for campus analysis.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="edu-card">
+        <div class="edu-card__title">Financial Performance</div>
+        <div style="padding: 20px; text-align: center; background: var(--bg-card-alt); border-radius: 12px; margin-bottom: 16px;">
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase;">Collection Rate</div>
+            <div style="font-size: 32px; font-weight: 700; color: var(--success);">{{ collection_rate }}%</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border);">
+                <span style="font-size: 13px; color: var(--text-muted);">Realized Income</span>
+                <span style="font-size: 13px; color: var(--ink); font-weight: 600;">₹{{ collected|floatformat:0 }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0;">
+                <span style="font-size: 13px; color: var(--text-muted);">Outstanding Receivables</span>
+                <span style="font-size: 13px; color: var(--danger); font-weight: 600;">₹{{ pending|floatformat:0 }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="edu-card">
+    <div class="edu-card__title">System Activity Log</div>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 10px;">
+            <i class="bi bi-circle-fill" style="font-size: 6px; color: var(--accent);"></i>
+            <span>New user "admin_delhi" created by SuperAdmin · 2 hours ago</span>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 10px;">
+            <i class="bi bi-circle-fill" style="font-size: 6px; color: var(--accent);"></i>
+            <span>Marketplace listing "Bluebell International" updated · 5 hours ago</span>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 10px;">
+            <i class="bi bi-circle-fill" style="font-size: 6px; color: var(--accent);"></i>
+            <span>Fee collection report exported to CSV · 1 day ago</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

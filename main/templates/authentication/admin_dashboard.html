@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}SuperAdmin Dashboard{% endblock %}
+{% block breadcrumb %}System Overview{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Global Administration</div>
+  <h1>Network Infrastructure</h1>
+</div>
+
+<div class="edu-stats">
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ total_campuses }}</div>
+    <div class="edu-stat__label">Total Campuses</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ total_students }}</div>
+    <div class="edu-stat__label">Total Students</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ total_owners }}</div>
+    <div class="edu-stat__label">Network Owners</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ active_listings }}</div>
+    <div class="edu-stat__label">Active Listings</div>
+  </div>
+</div>
+
+<div class="edu-grid-2" style="margin-bottom: 24px;">
+    <div class="edu-card">
+        <div class="edu-card__title">Recent Campus Registrations</div>
+        <table class="edu-table">
+            <thead>
+                <tr>
+                    <th>Campus</th>
+                    <th>Owner</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for campus in recent_campuses %}
+                <tr>
+                    <td>{{ campus.name }}</td>
+                    <td>{{ campus.owner.user.get_full_name }}</td>
+                    <td style="font-size: 12px; color: var(--text-muted);">{{ campus.created_at|date:"d M Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="edu-card">
+        <div class="edu-card__title">System Health & Alerts</div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="background: var(--bg-card-alt); padding: 16px; border-radius: 8px; border-left: 4px solid var(--success);">
+                <div style="font-weight: 600; font-size: 13px; color: var(--ink);">Database Connection</div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Operational · All systems normal</div>
+            </div>
+            <div style="background: var(--bg-card-alt); padding: 16px; border-radius: 8px; border-left: 4px solid var(--accent);">
+                <div style="font-weight: 600; font-size: 13px; color: var(--ink);">New Owner Registrations</div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">3 new owners pending verification</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="edu-card">
+    <div class="edu-card__title">Global Controls</div>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="{% url 'manage_users' %}" class="btn-primary">
+            <i class="bi bi-person-gear"></i> Manage All Users
+        </a>
+        <a href="{% url 'broadcast' %}" class="btn-secondary">
+            <i class="bi bi-megaphone"></i> System Broadcast
+        </a>
+        <a href="#" class="btn-secondary">
+            <i class="bi bi-shield-lock"></i> Security Logs
+        </a>
+    </div>
+</div>
+{% endblock %}

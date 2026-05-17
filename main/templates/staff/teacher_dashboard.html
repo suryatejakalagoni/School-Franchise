@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block breadcrumb %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Teacher Tools</div>
+  <h1>Welcome, {{ teacher.first_name }}</h1>
+</div>
+
+<div class="edu-grid-2" style="margin-bottom:20px;">
+  <div class="edu-card">
+    <div style="display:flex;align-items:center;gap:16px;
+      margin-bottom:20px;">
+      <div class="edu-avatar">{{ teacher.first_name|first }}</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;
+          font-size:18px;font-weight:700;color:#fff;">
+          {{ teacher.get_full_name }}
+        </div>
+        <div style="color:var(--text-muted);font-size:12px;">
+          @{{ request.user.username }}
+        </div>
+        <span class="badge badge-muted" style="margin-top:4px;">STAFF</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:12px;color:var(--text-muted);">Email</span>
+        <span style="font-size:12px;color:#fff;">
+          {{ teacher.email|default:"—" }}
+        </span>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;">
+        <span style="font-size:12px;color:var(--text-muted);">Subjects</span>
+        <span style="font-size:12px;color:var(--accent);">
+          {{ teacher.subjects|default:"—" }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-building" style="color:var(--accent)"></i>
+      Campus
+    </div>
+    {% if campus %}
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:12px;color:var(--text-muted);">Name</span>
+        <span style="font-size:13px;font-weight:600;color:#fff;">
+          {{ campus.name }}
+        </span>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:12px;color:var(--text-muted);">Code</span>
+        <span class="badge badge-gold">{{ campus.code }}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;
+        padding:8px 0;">
+        <span style="font-size:12px;color:var(--text-muted);">
+          Assigned Students
+        </span>
+        <span style="font-size:16px;font-weight:700;
+          color:var(--accent);">{{ total_students }}</span>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="edu-stats" style="margin-bottom:20px;">
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ total_students }}</div>
+    <div class="edu-stat__label">Assigned Students</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ present_today }}</div>
+    <div class="edu-stat__label">Present Today</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ total_grades }}</div>
+    <div class="edu-stat__label">Grades Entered</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ broadcasts.count }}</div>
+    <div class="edu-stat__label">Broadcasts</div>
+  </div>
+</div>
+
+<div class="edu-grid-2" style="margin-bottom:20px;">
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-clock-history" style="color:var(--accent)"></i>
+      Recent Grades Entered
+    </div>
+    {% if recent_grades %}
+    <table class="edu-table">
+      <thead>
+        <tr>
+          <th>Student</th><th>Subject</th>
+          <th>Score</th><th>Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in recent_grades %}
+        <tr>
+          <td>{{ g.student.get_full_name }}</td>
+          <td>{{ g.subject }}</td>
+          <td>{{ g.score }}/{{ g.max_score }}</td>
+          <td><span class="badge badge-gold">{{ g.grade_label }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="edu-empty">
+      <i class="bi bi-pencil"></i>
+      <p>No grades entered yet.</p>
+    </div>
+    {% endif %}
+    <div style="margin-top:16px;">
+      <a href="{% url 'teacher_enter_grades' %}" 
+        class="btn-secondary btn-sm">
+        <i class="bi bi-plus"></i> Enter Grades
+      </a>
+    </div>
+  </div>
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-megaphone" style="color:var(--accent)"></i>
+      Announcements
+    </div>
+    {% if broadcasts %}
+      {% for b in broadcasts %}
+      <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+        <div style="font-weight:600;font-size:13px;color:#fff;">
+          {{ b.title }}
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+          {{ b.message|truncatechars:80 }}
+        </div>
+        <div style="font-size:11px;color:var(--accent);margin-top:6px;">
+          {{ b.created_at|date:"d M Y" }}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="edu-empty">
+      <i class="bi bi-bell-slash"></i>
+      <p>No announcements.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="edu-card">
+  <div class="edu-card__title">Quick Actions</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <a href="{% url 'teacher_mark_attendance' %}" class="btn-primary">
+      <i class="bi bi-check2-circle"></i> Mark Today's Attendance
+    </a>
+    <a href="{% url 'teacher_enter_grades' %}" class="btn-secondary">
+      <i class="bi bi-pencil-square"></i> Enter Grades
+    </a>
+    <a href="{% url 'teacher_students' %}" class="btn-secondary">
+      <i class="bi bi-people"></i> View My Students
+    </a>
+  </div>
+</div>
+{% endblock %}

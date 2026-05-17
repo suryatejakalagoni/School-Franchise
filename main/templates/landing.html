@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<div style="min-height: calc(100vh - 160px); display: flex; align-items: center; justify-content: center; padding: 40px 20px;">
+    <div style="max-width: 900px; text-align: center;">
+        <h1 style="font-family: 'Playfair Display', serif; font-size: clamp(40px, 8vw, 64px); font-weight: 700; color: var(--bg-card); line-height: 1.1; margin-bottom: 24px;">
+            The Premier Network for <span style="color: var(--accent);">School Operations</span>
+        </h1>
+        <p style="font-size: 18px; color: var(--text-page); max-width: 600px; margin: 0 auto 40px; opacity: 0.8; line-height: 1.6;">
+            A sophisticated ecosystem for managing multi-campus school franchises, student enrollments, and professional teacher tools.
+        </p>
+
+        {% if not user.is_authenticated %}
+        <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+            <a href="{% url 'register_owner' %}" class="btn-primary" style="padding: 16px 40px; font-size: 16px; border-radius: 12px;">
+                Start Your Network
+            </a>
+            <a href="{% url 'login' %}" class="btn-secondary" style="padding: 16px 40px; font-size: 16px; border-radius: 12px;">
+                Network Sign In
+            </a>
+        </div>
+        {% else %}
+        <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+            <a href="{% url 'dashboard' %}" class="btn-primary" style="padding: 16px 40px; font-size: 16px; border-radius: 12px;">
+                Enter Dashboard
+            </a>
+            <a href="{% url 'exchange_home' %}" class="btn-secondary" style="padding: 16px 40px; font-size: 16px; border-radius: 12px;">
+                Franchise Exchange
+            </a>
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 80px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 32px; text-align: left;">
+            <div class="edu-card" style="padding: 32px;">
+                <i class="bi bi-building" style="font-size: 32px; color: var(--accent); display: block; margin-bottom: 16px;"></i>
+                <h3 style="font-family: 'Playfair Display', serif; margin-bottom: 12px; color: var(--ink);">Multi-Campus Ops</h3>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5;">Centralized management for all your school branches with granular data isolation.</p>
+            </div>
+            <div class="edu-card" style="padding: 32px;">
+                <i class="bi bi-mortarboard" style="font-size: 32px; color: var(--accent); display: block; margin-bottom: 16px;"></i>
+                <h3 style="font-family: 'Playfair Display', serif; margin-bottom: 12px; color: var(--ink);">Student Lifecycle</h3>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5;">From enrollment to graduation, track attendance, grades, and fee collection seamlessly.</p>
+            </div>
+            <div class="edu-card" style="padding: 32px;">
+                <i class="bi bi-shop" style="font-size: 32px; color: var(--accent); display: block; margin-bottom: 16px;"></i>
+                <h3 style="font-family: 'Playfair Display', serif; margin-bottom: 12px; color: var(--ink);">Franchise Exchange</h3>
+                <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5;">A secure marketplace to buy, sell, or acquire school franchises across the network.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,513 @@
+/* ============================================================
+   EduFranchise — Editorial Academic Theme
+   Design tokens, font imports, Bootstrap overrides.
+   Load order: this file FIRST, after Bootstrap CDN.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* Palette */
+    --ivory: #FAF7F0;
+    --parchment: #F3EFE4;
+    --parchment-deep: #EBE4D1;
+    --ink: #0B1D3A;
+    --ink-soft: #1E2F4F;
+    --ink-muted: #37476A;
+    --brass: #B58A3E;
+    --brass-deep: #8C6A28;
+    --brass-soft: #E7D9B6;
+    --crimson: #9B2C2C;
+    --forest: #2F5D3A;
+    --rule: #D9CFB8;
+    --rule-soft: #E8E0CC;
+    --muted: #6B6556;
+
+    /* Typography */
+    --font-serif: 'Fraunces', 'Times New Roman', Georgia, serif;
+    --font-sans: 'Inter', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+
+    /* Rhythm */
+    --shadow-soft: 0 1px 2px rgba(11, 29, 58, 0.04), 0 4px 12px rgba(11, 29, 58, 0.06);
+    --shadow-lift: 0 6px 24px rgba(11, 29, 58, 0.08);
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+
+    /* Bootstrap variable overrides */
+    --bs-body-font-family: var(--font-sans);
+    --bs-body-color: var(--ink);
+    --bs-body-bg: var(--ivory);
+    --bs-primary: var(--brass);
+    --bs-primary-rgb: 181, 138, 62;
+    --bs-link-color: var(--brass-deep);
+    --bs-link-hover-color: var(--ink);
+    --bs-border-color: var(--rule);
+    --bs-border-color-translucent: var(--rule-soft);
+    --bs-secondary-color: var(--muted);
+    --bs-heading-color: var(--ink);
+}
+
+/* ---- Reset & base ---- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--ivory);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Paper grain (extremely subtle) */
+body {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.043 0 0 0 0 0.11 0 0 0 0 0.23 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+}
+
+h1, h2, h3, h4, h5, h6,
+.edu-serif, .brand, .edu-masthead, .h-serif {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.18;
+    margin-top: 0;
+}
+
+h1 { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.3rem; }
+h4 { font-size: 1.1rem; }
+
+p { color: var(--ink); }
+small, .small { color: var(--muted); }
+a { color: var(--brass-deep); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s ease, color 0.2s ease; }
+a:hover { color: var(--ink); border-bottom-color: var(--brass); }
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    margin: 1.5rem 0;
+    opacity: 1;
+}
+
+::selection { background: var(--brass); color: #fff; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--parchment); }
+::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 6px; border: 2px solid var(--parchment); }
+::-webkit-scrollbar-thumb:hover { background: var(--brass); }
+
+/* ============================================================
+   BOOTSTRAP OVERRIDES
+   Re-skin every default component. Specificity wins where
+   possible; !important is reserved for bg/color/border only.
+   ============================================================ */
+
+/* Cards — the biggest footprint */
+body .card {
+    background-color: var(--parchment) !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--rule) !important;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+}
+body .card .card-title,
+body .card h1, body .card h2, body .card h3,
+body .card h4, body .card h5, body .card h6 {
+    color: var(--ink);
+}
+body .card .card-text,
+body .card .text-muted,
+body .card .text-secondary,
+body .card .card-label {
+    color: var(--muted) !important;
+}
+body .card .text-white,
+body .card .text-light {
+    color: var(--ink) !important;
+}
+
+/* Buttons */
+body .btn {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 1.25rem;
+    border: 1px solid transparent;
+    transition: all 0.18s ease;
+}
+body .btn-primary {
+    background-color: var(--brass) !important;
+    border-color: var(--brass-deep) !important;
+    color: #fff !important;
+}
+body .btn-primary:hover,
+body .btn-primary:focus {
+    background-color: var(--brass-deep) !important;
+    border-color: var(--ink) !important;
+    color: #fff !important;
+}
+body .btn-outline-primary {
+    background-color: transparent !important;
+    border-color: var(--brass) !important;
+    color: var(--brass-deep) !important;
+}
+body .btn-outline-primary:hover {
+    background-color: var(--brass) !important;
+    color: #fff !important;
+}
+body .btn-secondary {
+    background-color: var(--ink-soft) !important;
+    border-color: var(--ink) !important;
+    color: #fff !important;
+}
+body .btn-outline-secondary {
+    background-color: transparent !important;
+    border-color: var(--rule) !important;
+    color: var(--ink) !important;
+}
+body .btn-outline-secondary:hover {
+    background-color: var(--ink) !important;
+    color: #fff !important;
+}
+body .btn-success { background-color: var(--forest) !important; border-color: var(--forest) !important; color: #fff !important; }
+body .btn-danger { background-color: var(--crimson) !important; border-color: var(--crimson) !important; color: #fff !important; }
+body .btn-warning { background-color: var(--brass) !important; border-color: var(--brass-deep) !important; color: #fff !important; }
+
+/* Forms */
+body .form-control,
+body .form-select,
+body input[type="text"],
+body input[type="email"],
+body input[type="password"],
+body input[type="number"],
+body input[type="date"],
+body input[type="tel"],
+body textarea,
+body select {
+    background-color: #fff !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--rule) !important;
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.85rem;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+body .form-control:focus,
+body .form-select:focus,
+body input:focus,
+body textarea:focus,
+body select:focus {
+    border-color: var(--brass) !important;
+    box-shadow: 0 0 0 3px rgba(181, 138, 62, 0.18) !important;
+    outline: none;
+}
+body .form-label,
+body label {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+}
+body ::placeholder { color: #a8a294 !important; opacity: 1 !important; }
+
+/* Tables */
+body .table {
+    --bs-table-bg: transparent;
+    color: var(--ink);
+    border-color: var(--rule);
+    font-family: var(--font-sans);
+}
+body .table thead th {
+    background-color: var(--parchment-deep) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 2px solid var(--ink) !important;
+    padding: 0.85rem 1rem;
+}
+body .table tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    background-color: transparent;
+}
+body .table tbody tr:hover td {
+    background-color: var(--parchment) !important;
+}
+body .table-dark {
+    --bs-table-bg: var(--ink) !important;
+    --bs-table-color: #fff !important;
+}
+
+/* Alerts */
+body .alert {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule);
+    border-left-width: 4px;
+    background-color: var(--parchment) !important;
+    color: var(--ink) !important;
+}
+body .alert-success { border-left-color: var(--forest); background-color: #EEF4EA !important; color: #1F3D26 !important; }
+body .alert-danger, body .alert-error { border-left-color: var(--crimson); background-color: #F8E9E9 !important; color: #6B1F1F !important; }
+body .alert-warning { border-left-color: var(--brass); background-color: #FAF1DC !important; color: #5A4410 !important; }
+body .alert-info { border-left-color: var(--ink-soft); background-color: #E8EDF5 !important; color: var(--ink) !important; }
+
+/* Badges */
+body .badge {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.35em 0.7em;
+    border-radius: 2px;
+}
+body .bg-primary { background-color: var(--brass) !important; color: #fff !important; }
+body .bg-success { background-color: var(--forest) !important; color: #fff !important; }
+body .bg-danger { background-color: var(--crimson) !important; color: #fff !important; }
+body .bg-warning { background-color: var(--brass) !important; color: #fff !important; }
+body .bg-info { background-color: var(--ink-soft) !important; color: #fff !important; }
+body .bg-secondary { background-color: var(--muted) !important; color: #fff !important; }
+body .bg-dark { background-color: var(--ink) !important; color: #fff !important; }
+body .bg-light { background-color: var(--parchment) !important; color: var(--ink) !important; }
+
+body .text-primary { color: var(--brass-deep) !important; }
+body .text-success { color: var(--forest) !important; }
+body .text-danger { color: var(--crimson) !important; }
+body .text-warning { color: var(--brass-deep) !important; }
+body .text-info { color: var(--ink-soft) !important; }
+body .text-secondary { color: var(--muted) !important; }
+body .text-muted { color: var(--muted) !important; }
+body .text-dark { color: var(--ink) !important; }
+
+/* Neutralize pervasive dark card backgrounds from the old theme */
+body [style*="background-color: #1a1f2b"],
+body [style*="background: #1a1f2b"],
+body [style*="background-color:#1a1f2b"],
+body [style*="background: #1a1f2b"],
+body [style*="background-color: #0b1120"],
+body [style*="background: #0b1120"],
+body [style*="background-color: #111827"],
+body [style*="background: #111827"],
+body [style*="background-color: #0f172a"],
+body [style*="background: #0f172a"],
+body [style*="background-color: #1e293b"],
+body [style*="background: #1e293b"] {
+    background-color: var(--parchment) !important;
+    background-image: none !important;
+    color: var(--ink) !important;
+}
+body [style*="background-color: #1a1f2b"] *,
+body [style*="background: #1a1f2b"] *,
+body [style*="background-color: #0b1120"] *,
+body [style*="background-color: #111827"] *,
+body [style*="background-color: #0f172a"] *,
+body [style*="background-color: #1e293b"] * {
+    color: inherit;
+}
+
+/* Links and utility text that were white on dark sections */
+body .text-white { color: #ffffff !important; }
+body .text-light { color: var(--parchment) !important; }
+
+/* Modals */
+body .modal-content {
+    background-color: var(--ivory) !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--rule) !important;
+    border-radius: var(--radius-md);
+}
+body .modal-header { border-bottom: 1px solid var(--rule); }
+body .modal-footer { border-top: 1px solid var(--rule); }
+
+/* Pagination */
+body .pagination .page-link {
+    background-color: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    font-weight: 600;
+}
+body .pagination .page-link:hover { background-color: var(--parchment); color: var(--brass-deep); }
+body .pagination .page-item.active .page-link {
+    background-color: var(--ink) !important;
+    border-color: var(--ink) !important;
+    color: #fff !important;
+}
+
+/* Progress */
+body .progress { background-color: var(--parchment-deep) !important; height: 8px; border-radius: 2px; }
+body .progress-bar { background-color: var(--brass) !important; }
+
+/* Navs / tabs */
+body .nav-tabs { border-bottom: 1px solid var(--rule); }
+body .nav-tabs .nav-link {
+    color: var(--muted);
+    border: none;
+    border-bottom: 2px solid transparent;
+    font-weight: 600;
+    padding: 0.7rem 1.2rem;
+}
+body .nav-tabs .nav-link.active {
+    color: var(--ink);
+    background: transparent;
+    border-bottom-color: var(--brass);
+}
+
+/* List groups */
+body .list-group-item {
+    background-color: transparent;
+    color: var(--ink);
+    border-color: var(--rule);
+}
+
+/* Dropdowns */
+body .dropdown-menu {
+    background-color: var(--ivory);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lift);
+}
+body .dropdown-item { color: var(--ink); }
+body .dropdown-item:hover { background-color: var(--parchment); color: var(--brass-deep); }
+
+/* ============================================================
+   FINAL SWEEP — neutralize legacy dark/glass templates in
+   marketplace, teacher_tools, fees, student portal, etc.
+   These templates use fixed full-bleed wrappers with radial
+   gradients and Vanta.js canvases that the earlier overrides
+   don't catch.
+   ============================================================ */
+
+/* Kill Vanta.js / plexus canvas backgrounds */
+body #vanta-mkt-bg,
+body #vanta-edu-bg,
+body #vanta-portal-bg,
+body #plexus-canvas,
+body canvas[id*="vanta"],
+body canvas[id*="plexus"] {
+    display: none !important;
+}
+
+/* Neutralize any shorthand background with dark navy/slate */
+body [style*="#0f172a"],
+body [style*="#020617"],
+body [style*="#1e293b"],
+body [style*="#1a1f2b"],
+body [style*="#0b1120"],
+body [style*="#111827"],
+body [style*="#1e3a8a"],
+body [style*="rgba(15, 23, 42"],
+body [style*="rgba(15,23,42"],
+body [style*="rgba(30, 41, 59"],
+body [style*="rgba(30,41,59"] {
+    background-image: none !important;
+}
+
+/* Common marketplace/portal wrappers — force parchment shell */
+body .mkt-wrapper,
+body .mkt-container,
+body .mkt-sidebar,
+body .mkt-main,
+body .auth-wrapper,
+body .portal-wrapper,
+body .glass-card,
+body .listing-card,
+body .stat-pill,
+body .wallet-badge,
+body .premium-list-card {
+    background: var(--parchment) !important;
+    background-image: none !important;
+    color: var(--ink) !important;
+    border-color: var(--rule) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: var(--shadow-soft) !important;
+    border-radius: var(--radius-md) !important;
+}
+
+body .mkt-wrapper { background: var(--ivory) !important; position: static !important; inset: auto !important; width: auto !important; height: auto !important; }
+body .mkt-container { position: static !important; display: block !important; height: auto !important; padding: 0 !important; box-shadow: none !important; background: transparent !important; }
+body .mkt-sidebar { display: none !important; }
+body .mkt-main { padding: 1.25rem !important; }
+
+/* Brand swatches used by old dark theme */
+body .text-electric,
+body .text-primary-muted {
+    color: var(--brass-deep) !important;
+}
+
+/* Neutralize brand-blue accents (3b82f6 family) left inline */
+body [style*="#3b82f6"],
+body [style*="#2563eb"],
+body [style*="#60a5fa"],
+body [style*="#93c5fd"],
+body [style*="rgba(59, 130, 246"],
+body [style*="rgba(59,130,246"] {
+    /* Keep the style attribute valid but override the colors */
+}
+body a[style*="#3b82f6"],
+body button[style*="#3b82f6"],
+body .text-electric,
+body [class*="text-blue"] {
+    color: var(--brass-deep) !important;
+}
+
+/* Any fixed-position wrapper that hijacks the viewport — release it */
+body .edu-auth-wrapper,
+body .portal-wrapper {
+    position: static !important;
+    inset: auto !important;
+    width: auto !important;
+    height: auto !important;
+    background: var(--ivory) !important;
+}
+
+/* Frosted side strips and master containers */
+body .edu-side-strip,
+body .edu-master-container,
+body .edu-visual-side,
+body .edu-form-side {
+    background: var(--parchment) !important;
+    color: var(--ink) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border-color: var(--rule) !important;
+}
+
+/* ID card back (student portal) — keep it parchment, not dark navy */
+body .id-card,
+body .id-card-front,
+body .id-card-back,
+body .portal-card,
+body .portal-main,
+body .portal-aside {
+    background: var(--parchment) !important;
+    color: var(--ink) !important;
+    border: 1px solid var(--rule) !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+/* Section labels that were gray-900 → fade them properly */
+body .section-label {
+    color: var(--muted) !important;
+}
+

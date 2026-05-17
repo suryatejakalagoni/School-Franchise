@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Campuses{% endblock %}
+{% block breadcrumb %}Campuses{% endblock %}
+
+{% block content %}
+<div class="edu-page-header" style="display: flex; justify-content: space-between; align-items: flex-end;">
+  <div>
+    <div class="edu-page-header__sub">Operations</div>
+    <h1>Campuses</h1>
+  </div>
+  <form method="get"
+        style="display:flex;gap:8px;flex:1;max-width:360px;
+               margin:0 16px;align-self:center;">
+    <input type="search" name="q"
+           value="{{ q|default:'' }}"
+           placeholder="Search by name, address, owner..."
+           class="edu-input"
+           style="flex:1;font-size:13px;padding:8px 12px;">
+    {% if q %}
+    <a href="{% url 'campus_list' %}"
+       class="btn-secondary btn-sm"
+       title="Clear search">
+      <i class="bi bi-x-lg"></i>
+    </a>
+    {% endif %}
+  </form>
+  {% if request.user.profile.role == 'SUPERADMIN' or request.user.profile.role == 'OWNER' or request.user.is_superuser %}
+  <a href="{% url 'campus_create' %}" class="btn-primary">
+    <i class="bi bi-plus-lg"></i> New Campus
+  </a>
+  {% endif %}
+</div>
+
+<div class="edu-card">
+  {% if campuses %}
+  <table class="edu-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Code</th>
+        <th>Owner</th>
+        <th>City</th>
+        <th>Students</th>
+        <th>Staff</th>
+        <th>Since</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for campus in campuses %}
+      <tr>
+        <td style="font-weight: 600;">
+          <a href="{% url 'campus_detail' campus.pk %}"
+            style="color: var(--ink); text-decoration: none;"
+            onmouseover="this.style.color='var(--ink-coral)'"
+            onmouseout="this.style.color='var(--ink)'">{{ campus.name }}</a>
+        </td>
+        <td><span class="badge badge-gold">{{ campus.code }}</span></td>
+        <td style="color: var(--ink-soft);">
+          {{ campus.owner.user.get_full_name|default:campus.owner.user.username }}
+        </td>
+        <td style="color: var(--ink-soft);">{{ campus.city|default:"—" }}</td>
+        <td style="font-variant-numeric: tabular-nums;">{{ campus.student_count }}</td>
+        <td style="font-variant-numeric: tabular-nums;">{{ campus.staff_count }}</td>
+        <td style="color: var(--ink-soft);">{{ campus.created_at|date:"d M Y"|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="edu-empty">
+    <i class="bi bi-building"></i>
+    <p>No campuses found.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

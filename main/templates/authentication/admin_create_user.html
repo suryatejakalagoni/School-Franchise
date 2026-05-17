@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block title %}Create User{% endblock %}
+{% block breadcrumb %}Create User{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Administration</div>
+  <h1>Create User Account</h1>
+</div>
+
+<div style="max-width:620px;">
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-person-plus" style="color:var(--accent)"></i>
+      New User Credentials
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="edu-form-row">
+        <div class="edu-form-group">
+          <label>First Name</label>
+          <input type="text" name="first_name" placeholder="First name">
+        </div>
+        <div class="edu-form-group">
+          <label>Last Name</label>
+          <input type="text" name="last_name" placeholder="Last name">
+        </div>
+      </div>
+      <div class="edu-form-group">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="email@example.com">
+      </div>
+      <div class="edu-form-group">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Login username" required>
+        <small style="color:var(--text-muted);font-size:11px;">
+          This will be their login username
+        </small>
+      </div>
+      <div class="edu-form-group">
+        <label>Password</label>
+        <div class="password-wrapper">
+          <input type="password" name="password" id="id_password" placeholder="Temporary password" required>
+          <button type="button" class="password-toggle" data-target="id_password" aria-label="Show password">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        <small style="color:var(--text-muted);font-size:11px;">
+          Minimum 6 characters
+        </small>
+      </div>
+
+      <div class="edu-form-group">
+        <label>Role</label>
+        <div style="display:flex;gap:12px;margin-top:4px;">
+          <label style="flex:1;cursor:pointer;text-transform:none;
+            letter-spacing:0;">
+            <div style="border:1px solid var(--border);border-radius:8px;
+              padding:14px;transition:all 0.15s;
+              display:flex;align-items:center;gap:10px;"
+              id="role-student-card">
+              <input type="radio" name="role" value="STUDENT"
+                onchange="highlightRole()" checked required
+                style="width:auto;background:transparent;border:none;">
+              <div>
+                <div style="font-weight:600;color:#fff;font-size:13px;">
+                  <i class="bi bi-mortarboard" 
+                    style="color:var(--accent)"></i> Student
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);">
+                  Access student dashboard
+                </div>
+              </div>
+            </div>
+          </label>
+          <label style="flex:1;cursor:pointer;text-transform:none;
+            letter-spacing:0;">
+            <div style="border:1px solid var(--border);border-radius:8px;
+              padding:14px;transition:all 0.15s;
+              display:flex;align-items:center;gap:10px;"
+              id="role-staff-card">
+              <input type="radio" name="role" value="STAFF"
+                onchange="highlightRole()" required
+                style="width:auto;background:transparent;border:none;">
+              <div>
+                <div style="font-weight:600;color:#fff;font-size:13px;">
+                  <i class="bi bi-person-badge" 
+                    style="color:var(--accent)"></i> Staff / Teacher
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);">
+                  Access teacher tools
+                </div>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="edu-form-group">
+        <label>Campus <span style="color:var(--ink-coral);">*</span></label>
+        <select name="campus" required>
+          <option value="">— Select Campus —</option>
+          {% for campus in campuses %}
+          <option value="{{ campus.pk }}">
+            {{ campus.name }} ({{ campus.code }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Student-specific fields -->
+      <div id="student-fields" style="display:none;">
+        <div class="edu-form-row">
+          <div class="edu-form-group">
+            <label>Grade Level <span style="color:var(--ink-coral);">*</span></label>
+            <input type="number" name="grade_level" min="1" max="12"
+              placeholder="e.g. 6">
+          </div>
+          <div class="edu-form-group">
+            <label>Section</label>
+            <input type="text" name="section" placeholder="A" maxlength="5" value="A">
+          </div>
+        </div>
+        <div class="edu-form-group">
+          <label>Roll Number <span style="color:var(--ink-coral);">*</span></label>
+          <input type="text" name="roll_number" placeholder="e.g. 2024-001" maxlength="20">
+          <small style="color:var(--text-muted);font-size:11px;">
+            Must be unique within the campus
+          </small>
+        </div>
+      </div>
+
+      <!-- Staff-specific fields -->
+      <div id="staff-fields" style="display:none;">
+        <div class="edu-form-group">
+          <label>Designation <span style="color:var(--ink-coral);">*</span></label>
+          <input type="text" name="designation" placeholder="e.g. Math Teacher" maxlength="80">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary"
+        style="width:100%;justify-content:center;
+        padding:13px;font-size:14px;">
+        <i class="bi bi-person-check"></i> Create Account
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function highlightRole() {
+  const sv_el = document.querySelector('input[value="STUDENT"]');
+  const sv = sv_el ? sv_el.checked : false;
+  document.getElementById('role-student-card').style.borderColor =
+    sv ? 'var(--accent)' : 'var(--border)';
+  document.getElementById('role-staff-card').style.borderColor =
+    !sv ? 'var(--accent)' : 'var(--border)';
+
+  const studentFields = document.getElementById('student-fields');
+  const staffFields   = document.getElementById('staff-fields');
+  studentFields.style.display = sv ? 'block' : 'none';
+  staffFields.style.display   = !sv ? 'block' : 'none';
+
+  studentFields.querySelectorAll('input').forEach(el => {
+    el.required = sv && el.name !== 'section';
+  });
+  staffFields.querySelectorAll('input').forEach(el => {
+    el.required = !sv;
+  });
+}
+document.addEventListener('DOMContentLoaded', highlightRole);
+</script>
+{% endblock %}

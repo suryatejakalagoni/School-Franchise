@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Owner Dashboard{% endblock %}
+{% block breadcrumb %}Network Operations{% endblock %}
+
+{% block content %}
+<div class="edu-page-header">
+  <div class="edu-page-header__sub">Owner Dashboard</div>
+  <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}</h1>
+</div>
+
+<div class="edu-stats">
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ campuses|length }}</div>
+    <div class="edu-stat__label">My Campuses</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ total_students }}</div>
+    <div class="edu-stat__label">Total Students</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ total_staff }}</div>
+    <div class="edu-stat__label">Total Staff</div>
+  </div>
+  <div class="edu-stat">
+    <div class="edu-stat__number">{{ pending_payments }}</div>
+    <div class="edu-stat__label">Pending Payments</div>
+  </div>
+</div>
+
+<div class="edu-grid-2" style="margin-bottom: 24px;">
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-building" style="color:var(--accent)"></i>
+      My Campuses
+    </div>
+    {% if campuses %}
+    <table class="edu-table">
+      <thead>
+        <tr>
+          <th>Campus</th>
+          <th>Code</th>
+          <th>Location</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for campus in campuses %}
+        <tr>
+          <td>
+              {{ campus.name }}
+          </td>
+          <td><span class="badge badge-gold">{{ campus.code }}</span></td>
+          <td style="color:var(--text-muted);">{{ campus.city|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="edu-empty">
+      <i class="bi bi-building"></i>
+      <p>No campuses yet.</p>
+    </div>
+    {% endif %}
+    <div style="margin-top: 16px;">
+    </div>
+  </div>
+
+  <div class="edu-card">
+    <div class="edu-card__title">
+      <i class="bi bi-megaphone" style="color:var(--accent)"></i>
+      Recent Broadcasts
+    </div>
+    {% if broadcasts %}
+      {% for b in broadcasts %}
+      <div style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div style="font-weight: 600; font-size: 13px; color: var(--ink);">{{ b.title }}</div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+          {{ b.body|truncatechars:80 }}
+        </div>
+        <div style="font-size: 11px; color: var(--accent); margin-top: 6px;">
+          {{ b.created_at|date:"d M Y" }}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="edu-empty">
+      <i class="bi bi-bell-slash"></i>
+      <p>No broadcasts yet.</p>
+    </div>
+    {% endif %}
+    <div style="margin-top: 16px;">
+        <a href="{% url 'broadcast' %}" class="btn-secondary btn-sm">View All</a>
+    </div>
+  </div>
+</div>
+
+<div class="edu-grid-2">
+    <div class="edu-card">
+        <div class="edu-card__title">
+            <i class="bi bi-shop" style="color:var(--accent)"></i>
+            Exchange Listings
+        </div>
+        {% if my_listings %}
+        <table class="edu-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in my_listings %}
+                <tr>
+                    <td><a href="{% url 'listing_detail' l.pk %}" style="color: var(--ink);">{{ l.title }}</a></td>
+                    <td style="color: var(--accent);">₹{{ l.asking_price_inr|floatformat:0 }}</td>
+                    <td><span class="badge badge-gold">{{ l.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="edu-empty">
+            <i class="bi bi-shop"></i>
+            <p>No listings yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="edu-card">
+        <div class="edu-card__title">Quick Actions</div>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <a href="{% url 'student_create' %}" class="btn-primary" style="justify-content: center;">
+                <i class="bi bi-person-plus"></i> Enroll Student
+            </a>
+            <a href="{% url 'admin_create_user' %}" class="btn-secondary" style="justify-content: center;">
+                <i class="bi bi-person-badge"></i> Add Staff Member
+            </a>
+            <a href="{% url 'fee_dashboard' %}" class="btn-secondary" style="justify-content: center;">
+                <i class="bi bi-wallet2"></i> Review Fee Collections
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
